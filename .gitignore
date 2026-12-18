@@ -27,4 +27,14 @@ lerna-debug.log*
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
+# Vercel
+.vercel
+
+.vercel
+
+# Working files, not part of the site
+debug.log
+out/
+refs/
+campaign-masters/
+*.pdf

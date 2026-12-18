@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams, Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import Layout from '../components/layout/Layout';
-import SectionHeader from '../components/common/SectionHeader';
-import RoseDivider from '../components/common/RoseDivider';
+import RoseCTAButton from '../components/common/RoseCTAButton';
 import { COMPANY_DETAILS } from '../data/company';
 
 /**
@@ -21,6 +21,24 @@ import { COMPANY_DETAILS } from '../data/company';
  */
 const FORMSPREE_ENDPOINT = import.meta.env.VITE_FORMSPREE_CONTACT_ENDPOINT || "https://formspree.io/f/mgawndee";
 
+const phoneDigits = COMPANY_DETAILS.phone.replace(/\D/g, '');
+const { lat, lng } = COMPANY_DETAILS.address.coordinates.factory;
+const MAP_EMBED = `https://maps.google.com/maps?q=${lat},${lng}&z=14&output=embed`;
+const MAP_OPEN = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+const MAP_DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+// Underlined fields: quiet, no boxes.
+const fieldClass =
+  'mt-2 w-full rounded-md border border-espresso-900/30 bg-white px-4 py-3 text-base text-espresso-900 placeholder:text-espresso-400 transition-colors hover:border-espresso-900/50 focus:border-maroon-600 focus:outline-none focus:ring-2 focus:ring-maroon-600/20';
+const labelClass = 'block text-xs font-bold uppercase tracking-[0.12em] text-espresso-800';
+const errorClass = 'mt-1.5 block text-sm font-medium text-maroon-700';
+
+const DIRECT = [
+  { label: 'Telephone', value: COMPANY_DETAILS.phone, href: `tel:+${phoneDigits}` },
+  { label: 'WhatsApp', value: 'Message the trade desk', href: `https://wa.me/${phoneDigits}`, external: true },
+  { label: 'Sales & export', value: COMPANY_DETAILS.emails.marketing, href: `mailto:${COMPANY_DETAILS.emails.marketing}` },
+];
+
 export default function Contact() {
   const [searchParams] = useSearchParams();
   const prefilledProduct = searchParams.get('product');
@@ -32,8 +50,8 @@ export default function Contact() {
       mobile: '',
       email: '',
       inquiryType: prefilledProduct ? 'Product Order / Inquiry' : 'Distributor Partnership',
-      message: prefilledProduct 
-        ? `Inquiry for product: ${prefilledProduct} ${prefilledVariant ? `(${prefilledVariant})` : ''}` 
+      message: prefilledProduct
+        ? `Inquiry for product: ${prefilledProduct} ${prefilledVariant ? `(${prefilledVariant})` : ''}`
         : ''
     }
   });
@@ -69,215 +87,230 @@ export default function Contact() {
       description="Connect directly with Veeramani Biscuit Industries Pvt. Ltd. (ROSE). Factory address in Turkayamjal, phone +91 94909 00040, email sales and wholesale distributor inquiry desk."
     >
       {/* Banner */}
-      <section className="py-16 bg-maroon-800 text-cream-100 text-center relative overflow-hidden">
-        <div className="max-w-4xl mx-auto px-4 relative z-10">
-          <div className="flex items-center justify-center gap-3 mb-6">
+      <section className="bg-maroon-900 px-4 py-14 text-center text-cream-100 sm:py-16">
+        <div className="mx-auto max-w-3xl">
+          <nav aria-label="Breadcrumb" className="mb-6 flex items-center justify-center gap-2 text-sm text-cream-200">
             <button
               type="button"
               onClick={() => window.history.length > 1 ? window.history.back() : window.location.href = '/'}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-cream-100/10 hover:bg-cream-100/20 text-cream-100 text-xs font-bold transition-all border border-cream-100/20 hover:border-gold-500/50 group cursor-pointer shadow-sm"
+              className="transition-colors hover:text-gold-400"
             >
-              <svg className="w-4 h-4 text-gold-400 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              <span>Go Back</span>
+              ← Back
             </button>
-            <span className="text-cream-400/40 text-xs">•</span>
-            <Link to="/" className="text-xs text-cream-300 hover:text-gold-400 font-semibold transition-colors">
-              Home
-            </Link>
-            <span className="text-cream-400/40 text-xs">/</span>
-            <span className="text-xs text-gold-400 font-bold">Contact Us</span>
-          </div>
+            <span aria-hidden="true" className="text-cream-400/50">/</span>
+            <Link to="/" className="transition-colors hover:text-gold-400">Home</Link>
+            <span aria-hidden="true" className="text-cream-400/50">/</span>
+            <span aria-current="page" className="text-gold-400">Contact</span>
+          </nav>
 
-          <span className="inline-block px-3 py-1 rounded-full bg-gold-500 text-espresso-900 text-xs font-bold uppercase tracking-wider mb-3">
-            Wholesale &amp; Export Desk
-          </span>
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-cream-100">
+          <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold-400">Wholesale &amp; Export Desk</p>
+          <h1 className="mt-4 font-display text-4xl leading-[1.1] md:text-5xl">
             Contact Sales &amp; Trade Enquiries
           </h1>
-          <p className="mt-3 text-cream-200 font-sans text-sm md:text-base max-w-xl mx-auto">
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-cream-100 md:text-lg">
             We welcome wholesale distributors, retail chain buyers, and international export partners. Connect with our sales leadership team.
           </p>
         </div>
       </section>
 
-      <section className="py-16 bg-cream-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-            
-            {/* Left Col: Contact Form */}
-            <div className="lg:col-span-7 bg-cream-50 rounded-3xl p-8 border border-maroon-800/10 shadow-warm">
-              <h2 className="font-serif font-bold text-2xl text-espresso-800 mb-2">
-                Send a Direct Trade Message
-              </h2>
-              <p className="text-xs text-espresso-600 mb-6 font-sans">
-                Fill in your trade requirements below and our sales director will respond within 24 hours.
-              </p>
+      {/* Direct lines: three columns, hairline dividers, no cards */}
+      <section aria-label="Direct contact" className="border-b border-espresso-900/10 bg-cream-50">
+        <ul role="list" className="mx-auto grid max-w-6xl divide-y divide-espresso-900/10 px-4 sm:grid-cols-[1fr_1.1fr_1.5fr] sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
+          {DIRECT.map(({ label, value, href, external }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="group flex items-end justify-between gap-4 px-0 py-6 transition-colors hover:text-maroon-600 sm:px-8 sm:first:pl-0 sm:last:pr-0"
+              >
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold uppercase tracking-[0.12em] text-espresso-700">{label}</span>
+                  <span className="mt-1.5 block break-words font-display text-xl text-espresso-900 transition-colors group-hover:text-maroon-600 sm:text-lg lg:text-xl">{value}</span>
+                </span>
+                <ArrowUpRight aria-hidden="true" className="mb-1 size-5 shrink-0 text-espresso-400 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-maroon-600" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-              {/* Success Message in Brand Voice */}
-              {submitStatus === 'success' && (
-                <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</span>
-                  <div>
-                    <strong className="block font-serif text-sm">Thank You — Message Received!</strong>
-                    <span>Your trade inquiry has reached our marketing desk at Turkayamjal. Our sales director will get back to you within 24 hours.</span>
-                  </div>
-                </div>
-              )}
+      <section className="bg-cream-50 py-14 sm:py-20">
+        <div className="mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-20 lg:px-8">
 
-              {/* Error Message in Brand Voice */}
-              {submitStatus === 'error' && (
-                <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-semibold">
-                  We couldn't deliver your message online right now. Please call us directly at {COMPANY_DETAILS.phone} or email marketing@veeramanibiscuits.com.
-                </div>
-              )}
+          {/* Form */}
+          <div className="lg:col-span-7">
+            <h2 className="font-display text-3xl text-espresso-900">Send a trade message</h2>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-espresso-700">
+              Fill in your trade requirements below and our sales director will respond within 24 hours.
+            </p>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Name */}
-                  <div>
-                    <label className="block text-xs font-bold text-espresso-800 mb-1">
-                      Your Full Name <span className="text-maroon-800">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      {...register('name', { required: "Please tell us your name so we know who is reaching out." })}
-                      placeholder="e.g. Rajesh Kumar"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-espresso-800 text-xs focus:ring-2 focus:ring-gold-500 focus:outline-none"
-                    />
-                    {errors.name && <span className="text-[10px] text-maroon-800 font-semibold mt-1 block">{errors.name.message}</span>}
-                  </div>
+            {submitStatus === 'success' && (
+              <div role="status" className="mt-8 border-l-2 border-emerald-600 bg-emerald-50 px-5 py-4 text-sm text-emerald-900">
+                <strong className="block font-serif text-base">Thank you, message received.</strong>
+                Your trade inquiry has reached our marketing desk at Turkayamjal. Our sales director will get back to you within 24 hours.
+              </div>
+            )}
 
-                  {/* Mobile */}
-                  <div>
-                    <label className="block text-xs font-bold text-espresso-800 mb-1">
-                      Phone Number <span className="text-maroon-800">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      {...register('mobile', { 
-                        required: "Please share your phone number so our sales team can call you back.",
-                        pattern: { value: /^[0-9+\s-]{8,15}$/, message: "Please enter a valid phone number so we can reach you." }
-                      })}
-                      placeholder="e.g. +91 98765 43210"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-espresso-800 text-xs focus:ring-2 focus:ring-gold-500 focus:outline-none"
-                    />
-                    {errors.mobile && <span className="text-[10px] text-maroon-800 font-semibold mt-1 block">{errors.mobile.message}</span>}
-                  </div>
-                </div>
+            {submitStatus === 'error' && (
+              <div role="alert" className="mt-8 border-l-2 border-maroon-600 bg-maroon-50 px-5 py-4 text-sm text-maroon-950">
+                We couldn't deliver your message online right now. Please call us directly at {COMPANY_DETAILS.phone} or email marketing@veeramanibiscuits.com.
+              </div>
+            )}
 
-                {/* Email */}
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-10 space-y-6" noValidate>
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-espresso-800 mb-1">
-                    Work Email Address <span className="text-maroon-800">*</span>
-                  </label>
+                  <label htmlFor="c-name" className={labelClass}>Full name</label>
                   <input
-                    type="email"
-                    {...register('email', { 
-                      required: "Enter your work email address so we can send product specifications.",
-                      pattern: { value: /^\S+@\S+$/i, message: "Please double-check your email address format." }
-                    })}
-                    placeholder="e.g. rajesh@company.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-espresso-800 text-xs focus:ring-2 focus:ring-gold-500 focus:outline-none"
+                    id="c-name"
+                    type="text"
+                    autoComplete="name"
+                    {...register('name', { required: "Please tell us your name so we know who is reaching out." })}
+                    placeholder="Rajesh Kumar"
+                    className={fieldClass}
                   />
-                  {errors.email && <span className="text-[10px] text-maroon-800 font-semibold mt-1 block">{errors.email.message}</span>}
+                  {errors.name && <span className={errorClass}>{errors.name.message}</span>}
                 </div>
 
-                {/* Inquiry Type */}
                 <div>
-                  <label className="block text-xs font-bold text-espresso-800 mb-1">
-                    Nature of Inquiry
-                  </label>
-                  <select
-                    {...register('inquiryType')}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-espresso-800 text-xs focus:ring-2 focus:ring-gold-500 focus:outline-none"
-                  >
-                    <option value="Distributor Partnership">Wholesale &amp; Retail Distributor Partnership</option>
-                    <option value="Global Export Enquiry">International Container Export Enquiry</option>
-                    <option value="Product Order / Inquiry">Specific SKU Bulk Order Inquiry</option>
-                    <option value="Factory Visit / Vendor">Factory Visit &amp; Vendor Supply</option>
-                  </select>
+                  <label htmlFor="c-mobile" className={labelClass}>Phone number</label>
+                  <input
+                    id="c-mobile"
+                    type="tel"
+                    autoComplete="tel"
+                    {...register('mobile', {
+                      required: "Please share your phone number so our sales team can call you back.",
+                      pattern: { value: /^[0-9+\s-]{8,15}$/, message: "Please enter a valid phone number so we can reach you." }
+                    })}
+                    placeholder="+91 98765 43210"
+                    className={fieldClass}
+                  />
+                  {errors.mobile && <span className={errorClass}>{errors.mobile.message}</span>}
                 </div>
+              </div>
 
-                {/* Message */}
-                <div>
-                  <label className="block text-xs font-bold text-espresso-800 mb-1">
-                    Order Details / Requirements <span className="text-maroon-800">*</span>
-                  </label>
-                  <textarea
-                    rows="4"
-                    {...register('message', { required: "Please add a short note about your business or target region." })}
-                    placeholder="Tell us about your business distribution network, target regions, or expected SKU volumes..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-cream-300 bg-cream-100 text-espresso-800 text-xs focus:ring-2 focus:ring-gold-500 focus:outline-none"
-                  ></textarea>
-                  {errors.message && <span className="text-[10px] text-maroon-800 font-semibold mt-1 block">{errors.message.message}</span>}
-                </div>
+              <div>
+                <label htmlFor="c-email" className={labelClass}>Work email</label>
+                <input
+                  id="c-email"
+                  type="email"
+                  autoComplete="email"
+                  {...register('email', {
+                    required: "Enter your work email address so we can send product specifications.",
+                    pattern: { value: /^\S+@\S+$/i, message: "Please double-check your email address format." }
+                  })}
+                  placeholder="rajesh@company.com"
+                  className={fieldClass}
+                />
+                {errors.email && <span className={errorClass}>{errors.email.message}</span>}
+              </div>
 
+              <div>
+                <label htmlFor="c-type" className={labelClass}>Nature of inquiry</label>
+                <select id="c-type" {...register('inquiryType')} className={fieldClass}>
+                  <option value="Distributor Partnership">Wholesale &amp; Retail Distributor Partnership</option>
+                  <option value="Global Export Enquiry">International Container Export Enquiry</option>
+                  <option value="Product Order / Inquiry">Specific SKU Bulk Order Inquiry</option>
+                  <option value="Factory Visit / Vendor">Factory Visit &amp; Vendor Supply</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="c-message" className={labelClass}>Order details / requirements</label>
+                <textarea
+                  id="c-message"
+                  rows="4"
+                  {...register('message', { required: "Please add a short note about your business or target region." })}
+                  placeholder="Your distribution network, target regions, or expected SKU volumes"
+                  className={`${fieldClass} resize-none`}
+                ></textarea>
+                {errors.message && <span className={errorClass}>{errors.message.message}</span>}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-xl bg-maroon-800 text-gold-400 font-bold text-xs uppercase tracking-wider hover:bg-maroon-900 transition-colors shadow-warm border border-gold-500/30 flex items-center justify-center gap-2"
+                  className="inline-flex items-center justify-center rounded-full bg-maroon-600 px-10 py-4 text-sm font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-maroon-700 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon-600 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50"
                 >
-                  {isSubmitting ? 'Sending Trade Inquiry...' : 'Send Trade Inquiry'}
+                  {isSubmitting ? 'Sending…' : 'Send inquiry'}
                 </button>
-              </form>
-            </div>
+                <span className="text-sm text-espresso-600">No payment or commitment needed.</span>
+              </div>
+            </form>
+          </div>
 
-            {/* Right Col: Verbatim Contact Details */}
-            <div className="lg:col-span-5 space-y-8">
-              <div className="bg-espresso-900 text-cream-100 rounded-3xl p-8 shadow-warm border-2 border-gold-500/30 space-y-6">
-                <h3 className="font-serif font-bold text-xl text-gold-400">
-                  Direct Factory &amp; Office Contacts
-                </h3>
+          {/* Details + map */}
+          <aside className="lg:col-span-5">
+            <h2 className="font-display text-3xl text-espresso-900">Visit &amp; write to us</h2>
 
-                <div className="space-y-4 text-xs font-sans">
-                  <div>
-                    <strong className="text-cream-100 block text-sm font-serif">Regd. &amp; Plant Location:</strong>
-                    <p className="text-espresso-200 leading-relaxed mt-1">
-                      {COMPANY_DETAILS.address.registeredOffice}
+            <dl className="mt-8 divide-y divide-espresso-900/20 border-y border-espresso-900/20 text-base">
+              <div className="py-5">
+                <dt className={labelClass}>Registered office &amp; plant</dt>
+                <dd className="mt-2 leading-relaxed text-espresso-900">{COMPANY_DETAILS.address.registeredOffice}</dd>
+              </div>
+              <div className="py-5">
+                <dt className={labelClass}>Telephone</dt>
+                <dd className="mt-2">
+                  <a href={`tel:+${phoneDigits}`} className="font-medium text-espresso-900 underline decoration-espresso-900/25 underline-offset-4 transition-colors hover:text-maroon-600 hover:decoration-maroon-600">{COMPANY_DETAILS.phone}</a>
+                </dd>
+              </div>
+              <div className="py-5">
+                <dt className={labelClass}>Email desks</dt>
+                <dd className="mt-2 space-y-2">
+                  {[
+                    ['General', COMPANY_DETAILS.emails.info],
+                    ['Sales & export', COMPANY_DETAILS.emails.marketing],
+                    ['Purchasing & vendors', COMPANY_DETAILS.emails.purchase],
+                  ].map(([name, mail]) => (
+                    <p key={mail} className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <span className="font-medium text-espresso-700">{name}</span>
+                      <a href={`mailto:${mail}`} className="break-all text-espresso-900 underline decoration-espresso-900/25 underline-offset-4 transition-colors hover:text-maroon-600 hover:decoration-maroon-600">{mail}</a>
                     </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-espresso-700">
-                    <strong className="text-cream-100 block">Immediate Phone Enquiry:</strong>
-                    <a href={`tel:${COMPANY_DETAILS.phone.replace(/\s+/g, '')}`} className="text-gold-400 font-bold text-sm hover:underline block mt-0.5">
-                      {COMPANY_DETAILS.phone}
-                    </a>
-                  </div>
-
-                  <div className="pt-2 border-t border-espresso-700">
-                    <strong className="text-cream-100 block mb-1">Department Desk Emails:</strong>
-                    <div className="space-y-1">
-                      <p><span className="text-espresso-400">General Information:</span> <a href={`mailto:${COMPANY_DETAILS.emails.info}`} className="text-gold-400 font-semibold hover:underline">{COMPANY_DETAILS.emails.info}</a></p>
-                      <p><span className="text-espresso-400">Sales &amp; Export Desk:</span> <a href={`mailto:${COMPANY_DETAILS.emails.marketing}`} className="text-gold-400 font-semibold hover:underline">{COMPANY_DETAILS.emails.marketing}</a></p>
-                      <p><span className="text-espresso-400">Purchasing &amp; Vendors:</span> <a href={`mailto:${COMPANY_DETAILS.emails.purchase}`} className="text-gold-400 font-semibold hover:underline">{COMPANY_DETAILS.emails.purchase}</a></p>
-                    </div>
-                  </div>
-                </div>
+                  ))}
+                </dd>
               </div>
+            </dl>
 
-              {/* Google Maps Embed Slot */}
-              <div className="bg-cream-50 rounded-3xl p-6 border border-maroon-800/10 shadow-sm space-y-4">
-                <h4 className="font-serif font-bold text-lg text-espresso-800">
-                  Turkayamjal Factory Location Map
-                </h4>
-                <div className="w-full aspect-[16/9] rounded-xl overflow-hidden border border-cream-300">
-                  <iframe
-                    title="Veeramani Biscuit Industries Factory Location"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3809.845453678512!2d78.5821!3d17.2654!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTfCsDE1JzU1LjQiTiA3OMKwMzQnNTUuNiJF!5e0!3m2!1sen!2sin!4v1650000000000!5m2!1sen!2sin"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                </div>
+            <div className="mt-10">
+              <div className="aspect-[4/3] overflow-hidden border border-espresso-900/30 bg-cream-200">
+                <iframe
+                  title="Veeramani Biscuit Industries factory location, Kammagudem, Turkayamjal"
+                  src={MAP_EMBED}
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
               </div>
-
+              <div className="mt-4 flex items-center justify-between gap-4 text-sm">
+                <span className="font-medium text-espresso-700">Turkayamjal factory</span>
+                <span className="flex items-center gap-5">
+                  <a href={MAP_DIRECTIONS} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-maroon-600 underline decoration-maroon-600/30 underline-offset-4 transition-colors hover:decoration-maroon-600">
+                    Directions <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </a>
+                  <a href={MAP_OPEN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-maroon-600 underline decoration-maroon-600/30 underline-offset-4 transition-colors hover:decoration-maroon-600">
+                    Open map <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </a>
+                </span>
+              </div>
             </div>
+          </aside>
+        </div>
+      </section>
 
+      {/* Closing line */}
+      <section className="border-t border-espresso-900/10 bg-cream-100 py-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div>
+            <h3 className="font-display text-2xl text-espresso-900">Want ROSE in your territory?</h3>
+            <p className="mt-1 text-base text-espresso-700">Apply as a distributor, or build a wholesale quote from the catalogue.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <RoseCTAButton label="Become a distributor" to="/distributors" />
+            <RoseCTAButton variant="ghost" label="Build a quote" to="/order-request" />
           </div>
         </div>
       </section>

@@ -74,7 +74,7 @@ export default function B2BQuoteDrawer() {
                   >
                     <div>
                       <span className="font-bold text-cream-100 block">{item.name}</span>
-                      <span className="text-[10px] text-gold-400">{item.variant} • {item.packingDetails}</span>
+                      <span className="text-[10px] text-gold-400">{item.variant}</span>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -96,13 +96,16 @@ export default function B2BQuoteDrawer() {
           )}
 
           {/* Sticky Main Floating Dock Bar */}
-          <div className="bg-gradient-to-r from-maroon-950 via-maroon-900 to-espresso-950 border-2 border-gold-500/50 rounded-2xl p-3 sm:p-4 shadow-2xl flex items-center justify-between text-cream-100 backdrop-blur-md">
+          <div className="bg-gradient-to-r from-maroon-950 via-maroon-900 to-espresso-950 border-2 border-gold-500/50 rounded-2xl p-3 sm:p-4 shadow-2xl flex items-center justify-between gap-3 text-cream-100 backdrop-blur-md">
             
             {/* Left: Summary Info */}
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="relative w-11 h-11 rounded-xl bg-gold-500 text-espresso-950 flex items-center justify-center font-bold shadow-md hover:scale-105 transition-transform"
+                type="button"
+                aria-label={isExpanded ? 'Hide quote items' : 'Show quote items'}
+                aria-expanded={isExpanded}
+                className="relative w-10 h-10 shrink-0 rounded-xl bg-gold-500 text-espresso-950 flex items-center justify-center font-bold shadow-md hover:scale-105 transition-transform"
               >
                 <span className="text-xl">🛒</span>
                 <span className="absolute -top-1.5 -right-1.5 bg-maroon-800 text-gold-400 font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border border-gold-500">
@@ -111,15 +114,15 @@ export default function B2BQuoteDrawer() {
               </button>
 
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2">
                   <span className="font-serif font-bold text-sm text-gold-400">
-                    B2B Quote Cart: {totalCases} Cases Total
+                    {totalCases} {totalCases === 1 ? 'case' : 'cases'}
                   </span>
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
                     className="text-[11px] text-cream-300 underline font-semibold hover:text-gold-400"
                   >
-                    {isExpanded ? 'Hide Details' : 'View SKUs'}
+                    {isExpanded ? 'Hide items' : 'View items'}
                   </button>
                 </div>
                 <p className="text-[11px] text-cream-200 font-sans hidden sm:block">
@@ -129,14 +132,12 @@ export default function B2BQuoteDrawer() {
             </div>
 
             {/* Right: Proceed CTA */}
-            <div className="flex items-center gap-2">
-              <RoseCTAButton
-                variant="primary"
-                size="compact"
-                label="Proceed to B2B Quote Request"
-                to="/order-request"
-              />
-            </div>
+            <Link
+              to="/order-request"
+              className="shrink-0 rounded-full bg-maroon-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-maroon-700"
+            >
+              Review quote
+            </Link>
 
           </div>
 

@@ -11,7 +11,7 @@ export default function HeritageBadge({ size = "md", className = "" }) {
   };
 
   return (
-    <div className={`relative inline-flex items-center justify-center rounded-full bg-maroon-800 border-2 border-gold-500 shadow-warm text-cream-100 flex-col text-center select-none ${sizeMap[size] || sizeMap.md} ${className}`}>
+    <div className={`relative inline-flex items-center justify-center rounded-full bg-maroon-600 border-2 border-gold-500 shadow-warm text-cream-100 flex-col text-center select-none ${sizeMap[size] || sizeMap.md} ${className}`}>
       {/* Outer dashed ring */}
       <div className="absolute inset-1 rounded-full border border-dashed border-gold-400/50"></div>
       

@@ -1,279 +1,255 @@
-import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Minus, Plus, Search } from 'lucide-react';
 import { PRODUCTS_CATALOG } from '../../data/products';
-import ImagePlaceholder from '../common/ImagePlaceholder';
+import { CATEGORIES_LIST } from '../../data/navigation';
+import ProductImage from '../common/ProductImage';
+import { CategoryTag, THEMES } from '../common/ProductStage';
 import SectionHeader from '../common/SectionHeader';
 import { useB2BCart } from '../../context/B2BCartContext';
 import RoseCTAButton from '../common/RoseCTAButton';
 
-// Helper to determine exact units per case indicator for B2B wholesale
-const getCasePackingIndicator = (product, selectedVariant) => {
-  const weightStr = selectedVariant?.weight || '';
-  if (weightStr.includes('Family Pack') || weightStr.includes('400g') || weightStr.includes('300g')) {
-    return '1 Case = 24 Packs';
-  } else if (weightStr.includes('Tin')) {
-    return '1 Case = 12 Metal Tins';
-  } else if (weightStr.includes('Jar')) {
-    return '1 Case = 24 Jars';
-  } else if (weightStr.includes('Box') || weightStr.includes('250g') || weightStr.includes('200g')) {
-    return '1 Case = 36 Boxes';
-  } else if (weightStr.includes('100g') || weightStr.includes('120g') || weightStr.includes('150g')) {
-    return '1 Case = 48 Packs';
-  } else if (weightStr.includes('Pocket') || weightStr.includes('5') || weightStr.includes('10')) {
-    return '1 Case = 120 Packs';
-  }
-  return '1 Case = 48 Units';
-};
+const showcaseCategories = [{ id: 'all', name: 'All Products' }, ...CATEGORIES_LIST];
 
-const SHOWCASE_CATEGORIES = [
-  { id: 'all', name: 'All Products' },
-  { id: 'biscuits', name: 'Tea Biscuits' },
-  { id: 'cookies', name: 'Hyderabadi Cookies' },
-  { id: 'wafers', name: 'Wafer Rolls & Wafers' },
-  { id: 'rusk', name: 'Crisp Rusk' },
-  { id: 'papad', name: 'Papad & Snacks' }
-];
+function QuoteCard({ product, index }) {
+  const reduce = useReducedMotion();
+  const [variantIndex, setVariantIndex] = useState(0);
+  const [cases, setCases] = useState(5);
+  const { addToCart, cartItems } = useB2BCart();
+  const variant = product.variants[variantIndex];
+  const quotedItem = cartItems.find(item => item.productId === product.id && item.variant === variant.weight);
+  const theme = THEMES[product.category] || THEMES.biscuits;
+
+  return (
+    <motion.article
+      initial={reduce ? false : { opacity: 0, y: 28, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 22, delay: Math.min(index, 8) * 0.045 }}
+      whileHover={reduce ? undefined : { y: -6 }}
+      className="group snap-start flex flex-col shrink-0 w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] rounded-2xl bg-white p-3 shadow-[0_14px_30px_-18px_rgba(36,26,21,0.35)] ring-1 ring-espresso-900/5 transition-shadow duration-300 hover:shadow-[0_26px_44px_-18px_var(--glow)]"
+      style={{ '--glow': theme.disc }}
+    >
+      <ProductImage product={product} variant={variant} className="aspect-[4/3.1]" />
+
+      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-4">
+        <CategoryTag product={product} />
+        <h3 className="mt-1 font-serif text-lg font-bold leading-tight text-espresso-900">{product.name}</h3>
+
+        {product.variants.length > 1 && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Pack sizes">
+            {product.variants.map((pack, i) => (
+              <button
+                key={pack.weight}
+                type="button"
+                aria-pressed={variantIndex === i}
+                onClick={() => setVariantIndex(i)}
+                className={'rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ' + (
+                  variantIndex === i
+                    ? 'border-espresso-900 bg-espresso-900 text-white'
+                    : 'border-espresso-900/15 bg-cream-50 text-espresso-700 hover:border-espresso-900/40'
+                )}
+              >
+                {pack.weight}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-3 flex items-end justify-between gap-2" aria-live="polite">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-espresso-400">{variant.weight}</p>
+            {variant.detail && <p className="text-[11px] text-espresso-600">{variant.detail}</p>}
+          </div>
+          <p className="font-serif text-2xl font-bold leading-none text-maroon-600">{variant.mrp}</p>
+        </div>
+
+        <div className="mt-4 space-y-2.5 border-t border-dashed border-espresso-900/15 pt-3">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-espresso-700">Inquiry volume</span>
+            <div className="flex items-center overflow-hidden rounded-full border border-espresso-900/15 bg-cream-50">
+              <button
+                type="button"
+                onClick={() => setCases(current => Math.max(1, current - 5))}
+                aria-label="Decrease by five cases"
+                className="px-2.5 py-1.5 transition-colors hover:bg-maroon-600 hover:text-white"
+              >
+                <Minus size={13} aria-hidden="true" />
+              </button>
+              <span className="min-w-[4.5rem] text-center font-bold tabular-nums">{cases} cases</span>
+              <button
+                type="button"
+                onClick={() => setCases(current => current + 5)}
+                aria-label="Increase by five cases"
+                className="px-2.5 py-1.5 transition-colors hover:bg-maroon-600 hover:text-white"
+              >
+                <Plus size={13} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <RoseCTAButton
+            variant="primary"
+            size="compact"
+            label={'Add ' + cases + ' Cases to Quote'}
+            className="w-full justify-center"
+            onClick={() => addToCart(product, variant.weight, cases)}
+          />
+          {quotedItem && (
+            <p className="text-center text-xs font-semibold text-maroon-700" role="status">
+              {quotedItem.cases} cases in your quote
+            </p>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
 
 export default function ScrollableFoodShowcase() {
   const [activeCategory, setActiveCategory] = useState('all');
+  const [progress, setProgress] = useState({ ratio: 0, thumb: 1 });
+  const [query, setQuery] = useState('');
   const scrollContainerRef = useRef(null);
-  const { addToCart, cartItems } = useB2BCart();
+  const drag = useRef({ active: false, moved: false, startX: 0, startLeft: 0 });
+  const q = query.trim().toLowerCase();
+  const displayProducts = PRODUCTS_CATALOG
+    .filter(product => activeCategory === 'all' || product.category === activeCategory)
+    .filter(product => !q || product.name.toLowerCase().includes(q));
 
-  // Selected variant state per product ID
-  const [selectedVariants, setSelectedVariants] = useState({});
-  // Selected cases state per product ID
-  const [selectedCases, setSelectedCases] = useState({});
+  // Mouse drag-to-scroll (touch already scrolls natively)
+  const onPointerDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = scrollContainerRef.current;
+    drag.current = { active: true, moved: false, startX: e.clientX, startLeft: el.scrollLeft };
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d.active) return;
+    const dx = e.clientX - d.startX;
+    if (Math.abs(dx) > 6) {
+      d.moved = true;
+      scrollContainerRef.current.style.scrollSnapType = 'none';
+    }
+    if (d.moved) scrollContainerRef.current.scrollLeft = d.startLeft - dx;
+  };
+  const endDrag = () => {
+    if (!drag.current.active) return;
+    drag.current.active = false;
+    scrollContainerRef.current.style.scrollSnapType = '';
+  };
+  const onClickCapture = (e) => {
+    if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); drag.current.moved = false; }
+  };
+  const onKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); scroll(0.5); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); scroll(-0.5); }
+  };
 
-  // Filter showcase products
-  const displayProducts = PRODUCTS_CATALOG.filter(p => {
-    if (p.category === 'new') return false; // Exclude teaser items without variants
-    if (activeCategory === 'all') return true;
-    return p.category === activeCategory;
-  });
+  const updateProgress = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setProgress({ ratio: max > 0 ? el.scrollLeft / max : 0, thumb: Math.min(1, el.clientWidth / el.scrollWidth) });
+  }, []);
+
+  useEffect(() => { updateProgress(); }, [activeCategory, updateProgress]);
 
   const scroll = (direction) => {
-    if (scrollContainerRef.current) {
-      const containerWidth = scrollContainerRef.current.clientWidth;
-      const scrollAmount = direction === 'left' ? -containerWidth : containerWidth;
-      scrollContainerRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
-
-  const handleVariantSelect = (productId, variantIdx) => {
-    setSelectedVariants(prev => ({ ...prev, [productId]: variantIdx }));
-  };
-
-  const handleCasesChange = (productId, delta) => {
-    setSelectedCases(prev => {
-      const current = prev[productId] || 5;
-      const next = Math.max(1, current + delta);
-      return { ...prev, [productId]: next };
-    });
+    const container = scrollContainerRef.current;
+    container.scrollBy({ left: direction * container.clientWidth, behavior: 'smooth' });
   };
 
   return (
-    <section id="b2b-food-showcase" className="py-20 bg-cream-100 relative overflow-hidden">
+    <section id="b2b-food-showcase" className="scroll-mt-32 py-12 sm:py-14 bg-gradient-to-b from-cream-100 via-cream-100 to-cream-50 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Section Header & Smooth Scroll Arrow Buttons */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div className="flex flex-wrap md:items-end justify-between mb-8 gap-4">
           <SectionHeader
-            badge="Our Product Collection"
-            title="Explore the ROSE Product Range"
-            subtitle="From classic tea biscuits to rich butter cookies and crisp papad, discover our complete variety crafted with care."
-            align="left"
+            title="Explore the Current Product Range"
+            subtitle="Browse ROSE and Excellence products, select a pack size, and build a wholesale quote."
+            center={false}
+            className="!mb-0"
           />
-
-          {/* Smooth Scroll Navigation Arrows (Scrolls 4 Defined Cards at a Time) */}
-          <div className="flex items-center gap-2.5 self-start md:self-end">
-            <button
-              onClick={() => scroll('left')}
-              aria-label="Scroll left"
-              className="p-3.5 rounded-xl bg-cream-50 border border-espresso-950/15 text-espresso-800 hover:bg-maroon-900 hover:text-gold-400 transition-all shadow-sm active:scale-95"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-              </svg>
+          <div className="flex items-center gap-2.5">
+            <button type="button" onClick={() => scroll(-1)} aria-label="Scroll products left" className="grid size-11 place-items-center rounded-full border border-espresso-900/15 bg-white shadow-sm transition-colors hover:bg-maroon-600 hover:text-white">
+              <ChevronLeft size={20} aria-hidden="true" />
             </button>
-
-            <button
-              onClick={() => scroll('right')}
-              aria-label="Scroll right"
-              className="p-3.5 rounded-xl bg-cream-50 border border-espresso-950/15 text-espresso-800 hover:bg-maroon-900 hover:text-gold-400 transition-all shadow-sm active:scale-95"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
-              </svg>
+            <button type="button" onClick={() => scroll(1)} aria-label="Scroll products right" className="grid size-11 place-items-center rounded-full border border-espresso-900/15 bg-white shadow-sm transition-colors hover:bg-maroon-600 hover:text-white">
+              <ChevronRight size={20} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Category Pill Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none mb-6">
-          {SHOWCASE_CATEGORIES.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
-                activeCategory === cat.id
-                  ? 'bg-maroon-900 text-gold-400 border-gold-500/40 shadow-md scale-105'
-                  : 'bg-cream-50 text-espresso-800 border-espresso-950/10 hover:bg-cream-200'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-2">
+          {showcaseCategories.map(category => {
+            const active = activeCategory === category.id;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setActiveCategory(category.id);
+                  scrollContainerRef.current.scrollLeft = 0;
+                }}
+                className={'relative whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition-colors ' + (
+                  active ? 'border-transparent text-white' : 'border-espresso-900/10 bg-white text-espresso-800 hover:border-espresso-900/30'
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="showcase-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-maroon-600 shadow-md"
+                  />
+                )}
+                <span className="relative">{category.name}</span>
+              </button>
+            );
+          })}
+          <label className="relative ml-auto hidden shrink-0 sm:block">
+            <span className="sr-only">Search products</span>
+            <Search aria-hidden="true" size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-espresso-400" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); if (scrollContainerRef.current) scrollContainerRef.current.scrollLeft = 0; }}
+              placeholder={`Search ${displayProducts.length} products`}
+              className="w-52 rounded-full border border-espresso-900/10 bg-white py-2 pl-8 pr-3 text-xs text-espresso-900 placeholder:text-espresso-400 focus:border-maroon-600 focus:outline-none focus:ring-1 focus:ring-maroon-600"
+            />
+          </label>
         </div>
 
-        {/* Defined 4-Card Scrollable Track (Mathematically 4 Cards Fit 100% With Zero Cutoff) */}
-        <div className="relative">
+        <div
+          ref={scrollContainerRef}
+          onScroll={updateProgress}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          onClickCapture={onClickCapture}
+          onKeyDown={onKeyDown}
+          tabIndex={0}
+          role="region"
+          aria-label="Products. Use left and right arrow keys to scroll."
+          className="flex cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-6 pt-4 [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon-600 active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {displayProducts.map((product, i) => <QuoteCard key={activeCategory + product.id} product={product} index={i} />)}
+          </AnimatePresence>
+          {displayProducts.length === 0 && (
+            <p className="w-full py-16 text-center text-sm text-espresso-600">
+              No products match &ldquo;{query}&rdquo;. Try a shorter name, or <button type="button" className="font-bold text-maroon-600 underline" onClick={() => setQuery('')}>clear the search</button>.
+            </p>
+          )}
+        </div>
+
+        {/* scroll progress */}
+        <div aria-hidden="true" className="mx-auto mt-1 h-1 max-w-xs overflow-hidden rounded-full bg-espresso-900/10">
           <div
-            ref={scrollContainerRef}
-            className="flex gap-6 overflow-x-auto pb-8 pt-2 scrollbar-none snap-x snap-mandatory"
-            style={{ scrollBehavior: 'smooth' }}
-          >
-            <AnimatePresence mode="popLayout">
-              {displayProducts.map((product) => {
-                const variantIdx = selectedVariants[product.id] || 0;
-                const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
-                const activeVariant = hasVariants ? product.variants[variantIdx] : null;
-                const casesCount = selectedCases[product.id] || 5;
-
-                // Check if item is already added to cart
-                const inCartItem = cartItems.find(
-                  item => item.productId === product.id && item.variant === activeVariant?.weight
-                );
-
-                const packingText = getCasePackingIndicator(product, activeVariant);
-
-                return (
-                  <motion.div
-                    key={product.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.3 }}
-                    className="snap-start flex-shrink-0 w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] bg-cream-50 border border-espresso-950/10 rounded-2xl p-4 shadow-warm hover:shadow-warm-hover transition-all flex flex-col justify-between"
-                  >
-                    {/* Top Image Box with Food Backdrop */}
-                    <div className="relative mb-3 rounded-xl overflow-hidden bg-cream-200 aspect-[4/3]">
-                      {product.badge && (
-                        <span className="absolute top-2.5 left-2.5 z-20 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-maroon-900 text-gold-400 border border-gold-500/30 shadow-xs">
-                          {product.badge}
-                        </span>
-                      )}
-
-                      <ImagePlaceholder
-                        aspectRatio="4:3"
-                        title={product.name}
-                        category={product.categoryName}
-                        src={product.image}
-                        alt={product.name}
-                      />
-                    </div>
-
-                    {/* Product Details */}
-                    <div className="flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="text-[11px] font-bold text-espresso-400 uppercase tracking-wide">
-                          {product.categoryName}
-                        </span>
-
-                        <h3 className="font-serif font-bold text-base text-espresso-900 line-clamp-1 mt-0.5">
-                          {product.name}
-                        </h3>
-
-                        <p className="text-xs text-espresso-600 line-clamp-2 mt-1 font-sans leading-relaxed">
-                          {product.description}
-                        </p>
-                      </div>
-
-                      {/* Pack Size Variants */}
-                      {hasVariants && (
-                        <div className="mt-3">
-                          <label className="block text-[10px] font-bold uppercase tracking-wider text-espresso-500 mb-1">
-                            Select Pack Weight:
-                          </label>
-                          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                            {product.variants.map((v, idx) => (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => handleVariantSelect(product.id, idx)}
-                                className={`text-[11px] font-bold px-2 py-1 rounded-lg border transition-all whitespace-nowrap ${
-                                  variantIdx === idx
-                                    ? 'bg-gold-500 text-espresso-950 border-gold-600 shadow-xs'
-                                    : 'bg-cream-100 text-espresso-700 border-cream-300 hover:bg-cream-200'
-                                }`}
-                              >
-                                {v.weight}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Visual "1 Case = X Units" Indicator */}
-                      <div className="mt-3 py-2 px-3 bg-amber-100/60 border border-amber-500/30 rounded-xl flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 font-bold text-maroon-900 text-[11px]">
-                          <span className="text-sm">📦</span>
-                          <span>{packingText}</span>
-                        </div>
-                        <span className="font-bold text-espresso-800 text-xs">
-                          {activeVariant?.mrp}
-                        </span>
-                      </div>
-
-                      {/* B2B Case Quantity & Add to Quote Action */}
-                      <div className="mt-4 pt-3 border-t border-cream-200 space-y-2">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-espresso-700">Inquiry Volume:</span>
-                          
-                          {/* Case Counter Stepper */}
-                          <div className="flex items-center border border-cream-300 rounded-lg overflow-hidden bg-cream-100">
-                            <button
-                              type="button"
-                              onClick={() => handleCasesChange(product.id, -5)}
-                              className="px-2.5 py-1 text-espresso-800 font-bold hover:bg-cream-300 text-xs"
-                            >
-                              -5
-                            </button>
-                            <span className="px-3 py-1 font-extrabold text-maroon-900 bg-cream-50 text-xs border-x border-cream-300">
-                              {inCartItem ? inCartItem.cases : casesCount} Cases
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleCasesChange(product.id, 5)}
-                              className="px-2.5 py-1 text-espresso-800 font-bold hover:bg-cream-300 text-xs"
-                            >
-                              +5
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Add / Update Cart Button */}
-                        <RoseCTAButton
-                          variant="primary"
-                          size="compact"
-                          label={inCartItem ? `✓ ${inCartItem.cases} Cases in Quote` : `Add ${casesCount} Cases to Quote`}
-                          className="w-full justify-center"
-                          onClick={() => {
-                            if (activeVariant) {
-                              addToCart(product, activeVariant.weight, casesCount);
-                            }
-                          }}
-                        />
-                      </div>
-
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
+            className="h-full rounded-full bg-gradient-to-r from-gold-500 to-maroon-600 transition-[margin] duration-150"
+            style={{ width: `${progress.thumb * 100}%`, marginLeft: `${progress.ratio * (1 - progress.thumb) * 100}%` }}
+          />
         </div>
-
       </div>
     </section>
   );

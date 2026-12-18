@@ -1,7 +1,65 @@
+const categories = [
+  {
+    id: 'biscuits',
+    name: 'Biscuits',
+    tagline: 'Tea biscuits, crackers, and cream-filled favourites.',
+    description: 'Browse Marie Delite, Saltino, Bourbon, Cream Touch and more.'
+  },
+  {
+    id: 'cookies',
+    name: 'Cookies',
+    tagline: 'Bakery cookies in packs, ATC boxes, and jars.',
+    description: 'Browse Osmania, Butter, Fruit, Coconut, and Choco Chip Cookies.'
+  },
+  {
+    id: 'papad',
+    name: 'Papad & Snacks',
+    tagline: 'Crunchy papad, rings, wheels, and chips.',
+    description: 'Browse Biryani Papad, Onion Rings Papad, 3D Magic, and more.'
+  },
+  {
+    id: 'rusk',
+    name: 'Rusk',
+    tagline: 'Crisp tea rusk in three pack sizes.',
+    description: 'Browse ROSE Rusk in 175g, 65g, and 30g packs.'
+  },
+  {
+    id: 'corn-popcorn',
+    name: 'Popcorn',
+    tagline: 'Pop Hooray! in three savoury flavours.',
+    description: 'Browse Salt & Butter, Cheese & Tomato, and Hyderabadi Biryani Pop Hooray! popcorn.'
+  },
+  {
+    id: 'wafers',
+    name: 'Wafers & Wafer Rolls',
+    tagline: 'Assorted wafer biscuits and six flavours of wafer rolls.',
+    description: 'Browse assorted wafer biscuits and Strawberry, Orange, Chocolate, Vanilla, Pineapple, and Coconut wafer rolls.'
+  },
+  {
+    id: 'coated',
+    name: 'Coated Snacks',
+    tagline: 'Choco Crunch, Choco Bullets, and Choco Biscotti.',
+    description: 'Browse the ROSE coated snack range.'
+  },
+  {
+    id: 'excellence',
+    name: 'Excellence Foods',
+    tagline: 'Traditional namkeen and sweets in packs, jars, and trays.',
+    description: 'Browse Nellai Mixture, Khara Boondi, Khara Sev, Murukkulu, Kala Jamun, and Badusha.'
+  }
+];
+
+export const CATEGORIES_LIST = categories.map((category) => ({
+  ...category,
+  path: '/products/' + category.id,
+  heroImage: '/campaign-editorial/categories/' + category.id + '.webp',
+  lineupImage: '/product-campaign/lineups/' + category.id + '.webp'
+}));
+
 export const NAVIGATION_LINKS = [
   { name: "Home", path: "/" },
-  { 
-    name: "About & Leadership", 
+  {
+    name: "About & Leadership",
     path: "/about",
     dropdown: [
       { name: "About VBIL", path: "/about", description: "35+ Years of bakery heritage & excellence" },
@@ -11,21 +69,16 @@ export const NAVIGATION_LINKS = [
       { name: "Quality Control", path: "/quality", description: "FSSAI & international quality certifications" }
     ]
   },
-  { 
-    name: "Products", 
+  {
+    name: "Products",
     path: "/products",
     dropdown: [
-      { name: "All Products", path: "/products", description: "Explore complete ROSE product catalog" },
-      { name: "Biscuits", path: "/products/biscuits", description: "Marie, Saltino, Bourbon & Cream Touch" },
-      { name: "Cookies", path: "/products/cookies", description: "Butter, Osmania, Kaju & Birthday Cake Cookies" },
-      { name: "Rusk", path: "/products/rusk", description: "Crunchy Fruit Rusk & Plain Tea Rusk" },
-      { name: "Wafers & Rolls", path: "/products/wafers", description: "Crispy Wafer Sheets, Rolls & Chocobullets" },
-      { name: "Papad & Snacks", path: "/products/papad", description: "Hyderabadi Biryani Papad, Potato Curls & Tubes" },
-      { name: "Upcoming Duet Series", path: "/products/new", description: "Teaser: Mango, Kulfi, Vanilla & Berry Duets", badge: "NEW" }
+      { name: "All Products", path: "/products", description: "Explore the current product catalog" },
+      ...CATEGORIES_LIST
     ]
   },
-  { 
-    name: "Distributors & Trade", 
+  {
+    name: "Distributors & Trade",
     path: "/distributors",
     dropdown: [
       { name: "Nearest Stockist Finder", path: "/distributors", description: "Locate authorized distributors across South India" },
@@ -34,78 +87,4 @@ export const NAVIGATION_LINKS = [
     ]
   },
   { name: "Contact Us", path: "/contact" }
-];
-
-export const CATEGORIES_LIST = [
-  {
-    id: "biscuits",
-    name: "Biscuits",
-    path: "/products/biscuits",
-    tagline: "Crisp, flavorful baked delights for every tea-time moment",
-    count: 17,
-    featured: true,
-    bgClass: "bg-maroon-800 text-cream-100",
-    description: "From classic Marie Delite and crispy Saltino to indulgent Bourbon and Cream Touch variants."
-  },
-  {
-    id: "cookies",
-    name: "Cookies",
-    path: "/products/cookies",
-    tagline: "Rich, buttery handcrafted cookies baked to perfection",
-    count: 10,
-    featured: true,
-    bgClass: "bg-gold-500 text-espresso-900",
-    description: "Authentic Hyderabadi Osmania, rich Butter, Kaju, Choco, and Birthday Cake cookies."
-  },
-  {
-    id: "wafers",
-    name: "Wafers & Wafer Rolls",
-    path: "/products/wafers",
-    tagline: "Light, melt-in-mouth crisp layers with delicious cream fillings",
-    count: 9,
-    featured: true,
-    bgClass: "bg-cream-200 text-espresso-800",
-    description: "Fruit & Elachi wafer layers, Chocowafer rolls, and signature Hyderabadi Chocobullets."
-  },
-  {
-    id: "rusk",
-    name: "Rusk",
-    path: "/products/rusk",
-    tagline: "Double-baked crunch crafted for the perfect chai pairing",
-    count: 2,
-    featured: false,
-    bgClass: "bg-maroon-900 text-gold-400",
-    description: "Premium Fruit Rusk and classic Plain Rusk made from traditional bakery recipes."
-  },
-  {
-    id: "papad",
-    name: "Papad & Snacks",
-    path: "/products/papad",
-    tagline: "Savory, spicy Hyderabadi snack crunchies and seasoned papads",
-    count: 10,
-    featured: true,
-    bgClass: "bg-espresso-800 text-cream-100",
-    description: "Hyderabadi Biryani Papad, Salt & Spicy, Potato Tubes, Onion Rings, and 3D Magic."
-  },
-  {
-    id: "corn-popcorn",
-    name: "Corn & Popcorn",
-    path: "/products/corn-popcorn",
-    tagline: "Wholesome, roasted corn nibbles and gourmet seasoned popcorn",
-    count: 2,
-    featured: false,
-    bgClass: "bg-gold-100 text-espresso-900",
-    description: "Crunchy seasoned corn kernels and theater-style butter popcorn."
-  },
-  {
-    id: "new",
-    name: "Upcoming Duet Series",
-    path: "/products/new",
-    tagline: "The next generation of dual-cream taste explosions",
-    count: 6,
-    featured: true,
-    badge: "TEASER",
-    bgClass: "bg-rosePink-500 text-maroon-900",
-    description: "Exotic Mango, Kulfi, Orange, Pineapple, Strawberry, and Vanilla Duet cream creations."
-  }
 ];

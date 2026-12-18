@@ -5,6 +5,7 @@ import { NAVIGATION_LINKS, CATEGORIES_LIST } from '../../data/navigation';
 import HeritageBadge from '../common/HeritageBadge';
 import RoseMotif from '../common/RoseMotif';
 import RoseLogo from '../common/RoseLogo';
+import VbilDivider from '../common/VbilDivider';
 
 export default function Footer() {
   return (
@@ -20,7 +21,7 @@ export default function Footer() {
           {/* Col 1 & 2: Brand Story & Heritage */}
           <div className="lg:col-span-2 space-y-5">
             <Link to="/" className="inline-flex items-center gap-3.5 group focus:outline-none">
-              <div className="w-14 h-14 rounded-2xl bg-maroon-950 p-1.5 border border-gold-500/40 shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-maroon-600 p-1.5 border border-gold-500/40 shadow-md group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center">
                 <img src="/logotab.png" alt="ROSE" className="w-full h-full object-contain" />
               </div>
               <div className="flex flex-col justify-center">
@@ -124,8 +125,10 @@ export default function Footer() {
 
         </div>
 
+        <VbilDivider light={true} size="md" className="mt-12 mb-6" />
+
         {/* Bottom Copyright & Socials */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-espresso-400">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-espresso-400">
           <p>© {new Date().getFullYear()} Veeramani Biscuit Industries Pvt. Ltd. (ROSE). All rights reserved.</p>
 
           <div className="flex items-center gap-4">

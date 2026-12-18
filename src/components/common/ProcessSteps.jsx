@@ -1,15 +1,21 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { 
-  CheckCircle2, 
-  FlaskConical, 
-  RotateCw, 
-  Flame, 
-  ShieldCheck, 
-  PackageCheck 
+import {
+  CheckCircle2,
+  FlaskConical,
+  RotateCw,
+  Flame,
+  ShieldCheck,
+  PackageCheck
 } from 'lucide-react';
 import SectionHeader from './SectionHeader';
-import RoseDivider from './RoseDivider';
+
+// Cycles through the brand accents so the grid has rhythm without getting loud.
+const ACCENTS = [
+  { edge: 'border-maroon-600', tile: 'bg-maroon-100 text-maroon-700' },
+  { edge: 'border-gold-500', tile: 'bg-gold-200 text-gold-600' },
+  { edge: 'border-maroon-950', tile: 'bg-rosePink-300 text-maroon-950' },
+];
 
 const MANUFACTURING_STEPS = [
   {
@@ -58,29 +64,24 @@ export default function ProcessSteps({ className = "" }) {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.12,
+        staggerChildren: shouldReduceMotion ? 0 : 0.1,
         delayChildren: shouldReduceMotion ? 0 : 0.05
       }
     }
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 30 },
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 24 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.5,
-        ease: [0.22, 1, 0.36, 1]
-      }
+      transition: { duration: shouldReduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }
     }
   };
 
   return (
-    <section className={`py-20 bg-cream-50 relative overflow-hidden ${className}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
+    <section className={`bg-gradient-to-b from-cream-50 to-cream-100 py-14 sm:py-16 ${className}`}>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           badge="Behind the Bake"
           title="From Raw Ingredients to Oven-Fresh Crunch"
@@ -88,62 +89,48 @@ export default function ProcessSteps({ className = "" }) {
           center={true}
         />
 
-        {/* Staggered Grid of 6 Process Steps */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12"
+        <motion.ol
+          role="list"
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
         >
-          {MANUFACTURING_STEPS.map((item) => {
-            const IconComponent = item.icon;
+          {MANUFACTURING_STEPS.map((item, i) => {
+            const Icon = item.icon;
+            const accent = ACCENTS[i % ACCENTS.length];
 
             return (
-              <motion.div
+              <motion.li
                 key={item.step}
                 variants={cardVariants}
-                className="bg-cream-100/80 rounded-3xl p-6 border border-maroon-800/10 shadow-warm hover:shadow-warm-hover transition-all duration-300 flex flex-col justify-between group relative overflow-hidden"
+                className={`relative overflow-hidden rounded-xl border-t-4 bg-white p-6 shadow-[0_14px_30px_-18px_rgba(36,26,21,0.3)] transition-shadow duration-300 hover:shadow-[0_18px_36px_-16px_rgba(36,26,21,0.38)] ${accent.edge}`}
               >
-                {/* Background Number Watermark */}
-                <span className="absolute -top-3 -right-2 font-serif font-extrabold text-7xl text-maroon-800/5 group-hover:text-maroon-800/10 transition-colors pointer-events-none select-none">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-2 select-none font-display text-6xl leading-none text-espresso-900/[0.06]"
+                >
                   {item.step}
                 </span>
 
-                <div className="space-y-4 relative z-10">
-                  {/* Step Badge & Icon Header Row */}
-                  <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-maroon-800 text-gold-400 border border-gold-500/30 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                      <IconComponent className="w-6 h-6" />
-                    </div>
+                <span className={`relative grid size-12 place-items-center rounded-xl ${accent.tile}`}>
+                  <Icon className="size-6" aria-hidden="true" />
+                </span>
 
-                    <span className="font-serif font-extrabold text-sm text-maroon-800 bg-gold-100 px-3 py-1 rounded-full border border-gold-500/30">
-                      Stage {item.step}
-                    </span>
-                  </div>
-
-                  {/* Step Title */}
-                  <h3 className="font-serif text-xl font-bold text-espresso-800 group-hover:text-maroon-800 transition-colors">
-                    {item.title}
-                  </h3>
-
-                  {/* Grounded Description */}
-                  <p className="text-xs text-espresso-600 font-sans leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-3 border-t border-cream-200 flex items-center justify-between text-[10px] font-bold text-espresso-400 uppercase tracking-widest relative z-10">
-                  <span>Turkayamjal Facility</span>
-                  <span className="text-gold-600 font-extrabold">Passed QC</span>
-                </div>
-              </motion.div>
+                <p className="relative mt-5 text-xs font-bold uppercase tracking-widest text-espresso-400">
+                  Stage {item.step}
+                </p>
+                <h3 className="relative mt-1 font-serif text-xl font-bold text-espresso-900">
+                  {item.title}
+                </h3>
+                <p className="relative mt-2.5 text-sm leading-relaxed text-espresso-600">
+                  {item.description}
+                </p>
+              </motion.li>
             );
           })}
-        </motion.div>
-
-        <RoseDivider className="mt-16" />
-
+        </motion.ol>
       </div>
     </section>
   );

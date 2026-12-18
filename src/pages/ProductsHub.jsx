@@ -1,25 +1,40 @@
 import React, { useState } from 'react';
 import Layout from '../components/layout/Layout';
-import SectionHeader from '../components/common/SectionHeader';
 import ProductCard from '../components/common/ProductCard';
 import { PRODUCTS_CATALOG } from '../data/products';
 import { CATEGORIES_LIST } from '../data/navigation';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown, Search } from 'lucide-react';
+import { OverlayCategoryCards } from '../components/products/CategoryTiles';
+import HangingPacks from '../components/products/HangingPacks';
+import BiscuitShelf from '../components/products/BiscuitShelf';
+
+
 
 export default function ProductsHub() {
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedCategory = searchParams.get('category');
+  const selectedCategory = CATEGORIES_LIST.some(category => category.id === requestedCategory)
+    ? requestedCategory
+    : 'all';
+  const setSelectedCategory = (id) => {
+    setSearchParams(id === 'all' ? {} : { category: id }, { preventScrollReset: true });
+  };
 
-  const filteredProducts = selectedCategory === 'all' 
-    ? PRODUCTS_CATALOG 
-    : PRODUCTS_CATALOG.filter(p => p.category === selectedCategory);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const filteredProducts = PRODUCTS_CATALOG
+    .filter(p => selectedCategory === 'all' || p.category === selectedCategory)
+    .filter(p => !q || p.name.toLowerCase().includes(q) || p.categoryName.toLowerCase().includes(q));
 
   return (
     <Layout
       title="Complete ROSE Products Catalog | Biscuits, Cookies, Wafers, Papad & Snacks"
       description="Explore the complete master product catalog of Veeramani Biscuit Industries Pvt. Ltd. (ROSE) - Marie Delite, Osmania cookies, rusks, cream wafers, papad, and snacks."
     >
-      <section className="py-16 bg-maroon-800 text-cream-100 text-center">
-        <div className="max-w-4xl mx-auto px-4">
+      <section className="relative z-10 flex min-h-[26rem] flex-col items-center justify-center bg-gradient-to-b from-maroon-950 via-maroon-900 to-maroon-800 px-4 pb-10 pt-44 text-center text-cream-100 md:min-h-[28rem] md:pt-16">
+        <HangingPacks />
+        <div className="relative z-20 mx-auto max-w-4xl">
           <div className="flex items-center justify-center gap-3 mb-6">
             <button
               type="button"
@@ -46,18 +61,62 @@ export default function ProductsHub() {
             Our Products Hub
           </h1>
           <p className="mt-3 text-cream-200 font-sans text-sm md:text-base max-w-xl mx-auto">
-            Explore 50+ product SKUs baked with pure ingredients, authentic recipes, and 35+ years of South Indian oven craftsmanship.
+            Browse the current ROSE and Excellence Foods range, with pack sizes and prices from the catalog.
           </p>
+
+          {/* scroll invitation */}
+          <a
+            href="#catalog-grid"
+            className="group mt-7 inline-flex items-center gap-2 rounded-full border border-gold-500/50 bg-white/5 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-gold-400 transition-colors hover:bg-gold-500 hover:text-espresso-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+          >
+            Scroll to explore {PRODUCTS_CATALOG.length} products
+            <ChevronDown aria-hidden="true" className="size-4 motion-safe:animate-bounce" />
+          </a>
+        </div>
+        {/* biscuit packs standing under the button */}
+        <BiscuitShelf
+          onPick={() => {
+            setSelectedCategory('biscuits');
+            document.getElementById('catalog-grid')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+        />
+      </section>
+
+      <section aria-labelledby="hub-categories" className="bg-cream-100 pt-28 sm:pt-32">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 id="hub-categories" className="mb-5 font-display text-3xl font-semibold tracking-tight text-espresso-800">
+            Shop by category
+          </h2>
+          <OverlayCategoryCards
+            activeId={selectedCategory}
+            onPick={(id) => {
+              setSelectedCategory(selectedCategory === id ? 'all' : id);
+              document.getElementById('catalog-grid')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
         </div>
       </section>
 
-      <section className="py-12 bg-cream-100">
+      <section id="catalog-grid" className="scroll-mt-24 bg-cream-100 pb-12 pt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
+          <label className="relative mb-5 block max-w-md">
+            <span className="sr-only">Search products</span>
+            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso-500" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search all products"
+              className="h-11 w-full rounded-full border border-espresso-900/15 bg-white pl-10 pr-4 text-sm text-espresso-900 placeholder:text-espresso-400 focus:border-maroon-700 focus:outline-none focus:ring-2 focus:ring-maroon-700/20"
+            />
+          </label>
+
           {/* Category Filter Tabs */}
           <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
             <button
               onClick={() => setSelectedCategory('all')}
+              aria-pressed={selectedCategory === 'all'}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 selectedCategory === 'all'
                   ? 'bg-maroon-800 text-gold-400 shadow-md'
@@ -71,6 +130,7 @@ export default function ProductsHub() {
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
+                aria-pressed={selectedCategory === cat.id}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                   selectedCategory === cat.id
                     ? 'bg-maroon-800 text-gold-400 shadow-md'
@@ -100,14 +160,14 @@ export default function ProductsHub() {
                 No SKUs Listed Under This Filter
               </h3>
               <p className="text-xs text-espresso-600 font-sans leading-relaxed">
-                We couldn't find products matching this specific category view. Explore our full range of 50+ flagship biscuits, cookies, and wafers or contact our sales team for custom manufacturing enquiries.
+                Browse the full catalog or contact our sales team for help finding a product.
               </p>
               <div className="pt-2 flex justify-center gap-3">
                 <button
                   onClick={() => setSelectedCategory('all')}
                   className="px-5 py-2.5 rounded-xl bg-maroon-800 text-gold-400 font-bold text-xs hover:bg-maroon-900 transition-colors"
                 >
-                  View All 50+ Products
+                  View All Products
                 </button>
                 <Link
                   to="/contact"

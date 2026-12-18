@@ -67,6 +67,16 @@
   background: #D9A441;
 }
 
+/* The landing page uses the biscuit scrollbar at the xl breakpoint. */
+@screen xl {
+  html.hide-native-scrollbar {
+    scrollbar-width: none;
+  }
+  html.hide-native-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Custom background pattern & texture utilities - Hardware Accelerated */
 .tactile-paper-grain {
   position: relative;
@@ -101,7 +111,7 @@
 }
 
 .bg-maroon-gradient {
-  background: linear-gradient(145deg, #7A0C11 0%, #9E1117 50%, #F50108 100%);
+  background: linear-gradient(145deg, #C70006 0%, #DE0007 50%, #F50108 100%);
 }
 
 /* Shimmer Skeleton Placeholder for Image Loading */
@@ -146,4 +156,69 @@
   letter-spacing: -0.05em;
   transform: skewX(-6deg);
   display: inline-block;
+}
+
+/* Continuous Sliding Ticker Keyframes */
+@keyframes tickerSlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-33.333333%, 0, 0);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tickerSlide 25s linear infinite;
+}
+
+/* Left-to-Right Sophisticated Rotating Globe Animation */
+@keyframes globeSpinLR {
+  0% {
+    transform: translateX(-50px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+.animate-globe-spin-lr {
+  animation: globeSpinLR 6s linear infinite;
+}
+
+/* Product stage effects (ProductStage.jsx) */
+@keyframes stage-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes stage-shadow {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.25; }
+  50% { transform: translateX(-50%) scaleX(0.85); opacity: 0.15; }
+}
+@keyframes stage-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes stage-twinkle {
+  0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0; }
+  50% { transform: scale(1) rotate(45deg); opacity: 1; }
+}
+@keyframes stage-burst {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+@keyframes stage-ray {
+  from { transform: rotate(var(--a)) translateX(30px) scaleX(0.4); opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(92px) scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="stage-twinkle"] { animation: none !important; opacity: 0.8; }
+}
+
+/* Hanging packs: a barely-there breeze, like a curtain */
+@keyframes curtain-sway {
+  from { transform: rotate(-1.3deg); }
+  to   { transform: rotate(1.3deg); }
 }

@@ -3,8 +3,47 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import SectionHeader from '../components/common/SectionHeader';
 import ProcessSteps from '../components/common/ProcessSteps';
-import ImagePlaceholder from '../components/common/ImagePlaceholder';
 import RoseMotif from '../components/common/RoseMotif';
+import RoseCTAButton from '../components/common/RoseCTAButton';
+import { Scale, Thermometer, PackageCheck } from 'lucide-react';
+
+// Figures and wording come from the original page copy.
+const CHECKPOINTS = [
+  {
+    icon: Scale,
+    title: 'Rotary Moulding Weight Check',
+    text: 'Precision roller dies ensure uniform biscuit dimensions, crisp shape, and exact weight consistency before entering continuous band ovens.',
+    spec: 'Uniform size and weight',
+    img: '/factory/rotary_moulding_line.jpg',
+    overlay: 'bg-gradient-to-t from-maroon-950 via-maroon-900/60 to-maroon-800/20',
+    tile: 'bg-maroon-100 text-maroon-700',
+  },
+  {
+    icon: Thermometer,
+    title: 'Continuous Oven Moisture Control',
+    text: 'Multi-zone gas-fired continuous band ovens maintain optimal bake temperatures (180°C) to guarantee golden color and perfect crunch.',
+    spec: '180°C controlled bake',
+    img: '/factory/continuous_band_oven.jpg',
+    overlay: 'bg-gradient-to-t from-espresso-900 via-espresso-800/65 to-gold-600/25',
+    tile: 'bg-gold-200 text-gold-600',
+  },
+  {
+    icon: PackageCheck,
+    title: 'Hygienic Flow-Wrap Packaging',
+    text: 'Nitrogen-flushed metallic foil wrapping preserves crispness and aroma for extended shelf life during domestic distribution and export.',
+    spec: 'Nitrogen-flushed foil',
+    img: '/factory/flow_wrapping_line.jpg',
+    overlay: 'bg-gradient-to-t from-maroon-950 via-maroon-950/65 to-rosePink-600/25',
+    tile: 'bg-rosePink-300 text-maroon-950',
+  },
+];
+
+const STATS = [
+  { value: '100%', label: 'FSSAI Certified' },
+  { value: '180°C', label: 'Controlled Oven Bake' },
+  { value: '0%', label: 'Hand Contact Packaging' },
+  { value: '20+', label: 'Export Nations Approved' },
+];
 
 export default function Quality() {
   return (
@@ -58,118 +97,74 @@ export default function Quality() {
       <ProcessSteps />
 
       {/* 3. Laboratory Testing Protocols */}
-      <section className="py-20 bg-cream-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          
+      <section className="bg-gradient-to-b from-cream-100 to-gold-100 py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+
           <SectionHeader
             badge="Laboratory Testing Protocols"
             title="Raw Material, In-Process &amp; Final Batch Quality Checks"
             subtitle="Every single batch of ROSE biscuits, wafers, and papads undergoes rigorous sensory, moisture, and micro-biological testing at our Turkayamjal plant labs."
             center={true}
+            className="!mb-0"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Card 1 */}
-            <div className="bg-cream-50 p-6 rounded-3xl border border-espresso-950/10 shadow-warm space-y-4 hover:shadow-xl transition-all group">
-              <ImagePlaceholder 
-                aspectRatio="16:9" 
-                title="Precision Rotary Moulding QC" 
-                category="PASSED QC" 
-              />
-              <div className="space-y-2">
-                <h3 className="font-display font-normal text-2xl text-espresso-950 group-hover:text-maroon-900 transition-colors">
-                  Rotary Moulding Weight Check
-                </h3>
-                <p className="text-xs sm:text-sm text-espresso-700 font-sans leading-relaxed">
-                  Precision roller dies ensure uniform biscuit dimensions, crisp shape, and exact weight consistency before entering continuous band ovens.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="bg-cream-50 p-6 rounded-3xl border border-espresso-950/10 shadow-warm space-y-4 hover:shadow-xl transition-all group">
-              <ImagePlaceholder 
-                aspectRatio="16:9" 
-                title="Continuous Band Temperature Control" 
-                category="PASSED QC" 
-              />
-              <div className="space-y-2">
-                <h3 className="font-display font-normal text-2xl text-espresso-950 group-hover:text-maroon-900 transition-colors">
-                  Continuous Oven Moisture Control
-                </h3>
-                <p className="text-xs sm:text-sm text-espresso-700 font-sans leading-relaxed">
-                  Multi-zone gas-fired continuous band ovens maintain optimal bake temperatures (180°C) to guarantee golden color and perfect crunch.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="bg-cream-50 p-6 rounded-3xl border border-espresso-950/10 shadow-warm space-y-4 hover:shadow-xl transition-all group">
-              <ImagePlaceholder 
-                aspectRatio="16:9" 
-                title="Automated Nitrogen Flow Packaging" 
-                category="PASSED QC" 
-              />
-              <div className="space-y-2">
-                <h3 className="font-display font-normal text-2xl text-espresso-950 group-hover:text-maroon-900 transition-colors">
-                  Hygienic Flow-Wrap Packaging
-                </h3>
-                <p className="text-xs sm:text-sm text-espresso-700 font-sans leading-relaxed">
-                  Nitrogen-flushed metallic foil wrapping preserves crispness and aroma for extended shelf life during domestic distribution and export.
-                </p>
-              </div>
-            </div>
-
-          </div>
+          {/* The three checkpoints: factory photos under a colour overlay */}
+          <ol role="list" className="grid gap-6 md:grid-cols-3">
+            {CHECKPOINTS.map(({ icon: Icon, title, text, spec, img, overlay, tile }, i) => (
+              <li key={title} className="group overflow-hidden rounded-xl bg-white shadow-[0_14px_30px_-16px_rgba(36,26,21,0.35)]">
+                <div className="relative h-48 overflow-hidden sm:h-52">
+                  <img
+                    src={img}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className={`absolute inset-0 ${overlay}`} />
+                  <span className="absolute left-4 top-4 rounded-full border border-white/40 bg-black/25 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white backdrop-blur-sm">
+                    Checkpoint {i + 1}
+                  </span>
+                  <span className={`absolute bottom-4 right-4 grid size-11 place-items-center rounded-xl shadow-md ring-2 ring-white/80 ${tile}`}>
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <h3 className="absolute inset-x-5 bottom-4 pr-14 font-serif text-xl font-bold leading-snug text-white">{title}</h3>
+                </div>
+                <div className="px-5 pb-6 pt-5">
+                  <p className="text-sm leading-relaxed text-espresso-600">{text}</p>
+                  <span className="mt-4 inline-block rounded-full border border-gold-500/40 bg-gold-100 px-3 py-1 text-xs font-bold text-maroon-700">
+                    {spec}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
 
           {/* Quality Stats & Certifications Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-3xl bg-maroon-950 text-cream-100 border border-gold-500/30 text-center shadow-2xl">
-            <div className="p-2 border-r border-gold-500/20 last:border-r-0">
-              <span className="block font-display font-normal text-3xl sm:text-4xl text-gold-400">100%</span>
-              <span className="text-xs font-bold text-cream-200 uppercase tracking-wider block mt-1">FSSAI Certified</span>
-            </div>
-
-            <div className="p-2 border-r border-gold-500/20 last:border-r-0">
-              <span className="block font-display font-normal text-3xl sm:text-4xl text-gold-400">180°C</span>
-              <span className="text-xs font-bold text-cream-200 uppercase tracking-wider block mt-1">Controlled Oven Bake</span>
-            </div>
-
-            <div className="p-2 border-r border-gold-500/20 last:border-r-0">
-              <span className="block font-display font-normal text-3xl sm:text-4xl text-gold-400">0%</span>
-              <span className="text-xs font-bold text-cream-200 uppercase tracking-wider block mt-1">Hand Contact Packaging</span>
-            </div>
-
-            <div className="p-2">
-              <span className="block font-display font-normal text-3xl sm:text-4xl text-gold-400">20+</span>
-              <span className="text-xs font-bold text-cream-200 uppercase tracking-wider block mt-1">Export Nations Approved</span>
-            </div>
-          </div>
+          <dl className="grid grid-cols-2 overflow-hidden rounded-xl border-t-2 border-gold-500 bg-maroon-950 text-center text-cream-100 shadow-[0_26px_50px_-22px_rgba(0,0,0,0.6)] md:grid-cols-4">
+            {STATS.map(({ value, label }, i) => (
+              <div
+                key={label}
+                className={`px-4 py-8 border-white/10 ${i % 2 === 1 ? 'border-l' : ''} ${i > 1 ? 'border-t md:border-t-0' : ''} ${i > 0 ? 'md:border-l' : ''}`}
+              >
+                <dd className="font-display text-4xl text-gold-400 sm:text-5xl">{value}</dd>
+                <dt className="mt-2 text-xs font-semibold uppercase tracking-widest text-cream-200">{label}</dt>
+              </div>
+            ))}
+          </dl>
 
           {/* Trade Partnership Callout */}
-          <div className="p-8 rounded-3xl bg-cream-50 border border-espresso-950/10 text-center flex flex-col sm:flex-row items-center justify-between gap-6 shadow-warm">
-            <div className="text-left space-y-1">
-              <h3 className="font-serif font-bold text-xl text-espresso-950">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-xl border-l-4 border-maroon-600 bg-white p-6 shadow-[0_12px_26px_-16px_rgba(36,26,21,0.3)] sm:flex-row sm:items-center sm:p-8">
+            <div>
+              <h3 className="font-serif text-xl font-bold text-espresso-900 sm:text-2xl">
                 Request Certified Product Samples &amp; Quality Specifications
               </h3>
-              <p className="text-xs text-espresso-700 font-sans">
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-espresso-600">
                 Our QA laboratory provides batch certificates of analysis for wholesale stockists and export containers.
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              <Link
-                to="/order-request"
-                className="px-6 py-3 rounded-xl bg-maroon-900 text-gold-400 font-bold text-xs hover:bg-maroon-950 transition-all shadow-md"
-              >
-                Request B2B Quote
-              </Link>
-              <Link
-                to="/contact"
-                className="px-6 py-3 rounded-xl bg-cream-200 text-espresso-950 border border-espresso-950/20 font-bold text-xs hover:bg-cream-300 transition-all shadow-sm"
-              >
-                Contact Quality Desk
-              </Link>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <RoseCTAButton label="Request B2B Quote" to="/order-request" />
+              <RoseCTAButton variant="ghost" label="Contact Quality Desk" to="/contact" />
             </div>
           </div>
 

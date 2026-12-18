@@ -7,13 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Authentic ROSE Brand Logo Palette
+        // Authentic Vibrant ROSE Brand Red Palette (Derived from rose_text_logo.png #F50108)
         maroon: {
-          950: '#4A070B', // Dark Royal Burgundy
-          900: '#6B0A0F', // Rich Deep Maroon
-          800: '#8C0D13', // Refined Deep Burgundy Red
-          700: '#A8131A', // Classic Brand Red
-          600: '#C8232B',
+          950: '#A30005', // Deep Solid Brand Red
+          900: '#C70006', // Rich Bold Brand Red
+          800: '#DE0007', // Primary Red Tone
+          700: '#EB0107', // Crisp Brand Red
+          600: '#F50108', // Signature Authentic ROSE Red (from rose_text_logo.png)
+          500: '#F7292F', // Vibrant Red
+          400: '#FA5A60', // Soft Red
+          300: '#FC8E92',
           200: '#FCD2D4',
           100: '#FDE8E9',
           50: '#FEF2F3',

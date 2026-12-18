@@ -1,7 +1,7 @@
 import React from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import InitialLoader from './components/common/InitialLoader';
+import SplashScreen from './components/common/SplashScreen';
 import Home from './pages/Home';
 import About from './pages/About';
 import Quality from './pages/Quality';
@@ -21,8 +21,8 @@ export default function App() {
 
   return (
     <>
-      {/* Aesthetic Initial Loading Screen (Triggers on visit & page refresh) */}
-      <InitialLoader />
+      {/* Brand intro: once per session, skippable */}
+      <SplashScreen />
 
       <AnimatePresence mode="wait">
         <motion.div

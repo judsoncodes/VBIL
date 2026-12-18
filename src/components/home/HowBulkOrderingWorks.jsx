@@ -1,88 +1,80 @@
 import React from 'react';
-import SectionHeader from '../common/SectionHeader';
+import { ChevronRight, ClipboardList, PackageSearch, Truck } from 'lucide-react';
+import RoseCTAButton from '../common/RoseCTAButton';
 
 const STEPS = [
   {
-    step: '01',
-    title: 'Select Products & Cases',
-    description: 'Browse our product catalog or interactive food showcase and choose case counts for your required SKUs.',
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-      </svg>
-    )
+    icon: PackageSearch,
+    title: 'Choose products and cases',
+    description: 'Browse the ROSE range and add the products and quantities you want to your quote.',
+    accent: 'border-maroon-600',
+    tile: 'bg-maroon-100 text-maroon-700',
   },
   {
-    step: '02',
-    title: 'Review & Submit Quote Request',
-    description: 'Verify your selected line items in the B2B Quote Drawer and submit your firm details. No upfront payment required.',
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-      </svg>
-    )
+    icon: ClipboardList,
+    title: 'Review and request a quote',
+    description: 'Check your selection, add your company details and send the request. No upfront payment is required.',
+    accent: 'border-gold-500',
+    tile: 'bg-gold-200 text-gold-600',
   },
   {
-    step: '03',
-    title: 'We Confirm Pricing & Dispatch',
-    description: 'Our regional trade desk verifies inventory, applies volume pricing, and sends your proforma invoice & delivery timeline.',
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    )
-  }
+    icon: Truck,
+    title: 'Get pricing and a timeline',
+    description: 'Our trade team checks stock, applies volume pricing and sends you a proforma invoice with the delivery timeline.',
+    accent: 'border-maroon-950',
+    tile: 'bg-rosePink-300 text-maroon-950',
+  },
 ];
 
 export default function HowBulkOrderingWorks() {
   return (
-    <section className="py-16 bg-cream-100 relative border-t border-maroon-800/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <SectionHeader
-          badge="Simple B2B Workflow"
-          title="How Bulk Ordering Works for Trade Partners"
-          subtitle="A transparent 3-step process designed for fast, direct factory fulfillment without hassle."
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative mt-10">
-          
-          {/* Connector Line for Desktop */}
-          <div className="hidden md:block absolute top-1/2 left-1/6 right-1/6 h-0.5 bg-gradient-to-r from-gold-500/0 via-gold-500/40 to-gold-500/0 -translate-y-6 pointer-events-none z-0"></div>
-
-          {STEPS.map((s, idx) => (
-            <div
-              key={idx}
-              className="bg-cream-50 border border-maroon-800/15 rounded-2xl p-6 relative z-10 shadow-warm hover:shadow-warm-hover transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-maroon-800 text-gold-400 flex items-center justify-center border border-gold-500/30 shadow-sm">
-                    {s.icon}
-                  </div>
-                  <span className="font-serif font-extrabold text-3xl text-gold-500/40">
-                    {s.step}
-                  </span>
-                </div>
-
-                <h3 className="font-serif font-bold text-lg text-espresso-900 mb-2">
-                  {s.title}
-                </h3>
-
-                <p className="text-xs text-espresso-600 font-sans leading-relaxed">
-                  {s.description}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-cream-200 text-[11px] font-bold text-maroon-800 flex items-center gap-1">
-                <span>Step {idx + 1} of 3</span>
-                <span>• Trade Simple</span>
-              </div>
-            </div>
-          ))}
-
+    <section
+      aria-labelledby="bulk-ordering-title"
+      className="border-t border-gold-500/20 bg-rosePink-100 py-12 sm:py-14"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
+          <h2 id="bulk-ordering-title" className="font-display text-3xl leading-tight tracking-tight text-espresso-900 sm:text-4xl lg:text-5xl">
+            How bulk ordering works
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-espresso-600 sm:text-base">
+            Request a wholesale quote directly from ROSE in three steps.
+          </p>
         </div>
 
+        <ol role="list" className="grid gap-4 md:grid-cols-3 md:gap-8">
+          {STEPS.map(({ icon: Icon, title, description, accent, tile }, index) => (
+            <li
+              key={title}
+              className={`relative grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3.5 rounded-xl border-t-4 bg-cream-50 p-4 shadow-warm sm:gap-4 sm:p-6 md:flex md:flex-col ${accent}`}
+            >
+              <span className={`grid size-10 place-items-center rounded-lg md:size-12 ${tile}`}>
+                <Icon aria-hidden="true" className="size-5 md:size-6" />
+              </span>
+
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-espresso-600">Step {index + 1}</p>
+                <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-espresso-900 lg:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-espresso-600">{description}</p>
+              </div>
+
+              {index < STEPS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-7 top-1/2 z-10 hidden size-6 -translate-y-1/2 place-items-center rounded-full border border-gold-500/40 bg-cream-50 text-maroon-950 md:grid"
+                >
+                  <ChevronRight className="size-4" />
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-7 text-center sm:mt-8">
+          <RoseCTAButton label="Build a wholesale quote" href="#b2b-food-showcase" className="max-w-full !whitespace-normal" />
+        </div>
       </div>
     </section>
   );

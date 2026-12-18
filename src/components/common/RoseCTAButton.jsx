@@ -21,9 +21,9 @@ import { Settings } from 'lucide-react';
  */
 const VARIANTS = {
   primary: [
-    'bg-maroon-900 text-gold-400',
+    'bg-maroon-600 text-white',
     'border border-gold-500/40',
-    'hover:bg-maroon-950 hover:text-gold-300 hover:border-gold-500/70',
+    'hover:bg-maroon-700 hover:text-gold-200 hover:border-gold-500/70',
     'shadow-sm hover:shadow-md',
     'active:scale-[0.97]',
   ].join(' '),
@@ -31,7 +31,7 @@ const VARIANTS = {
   ghost: [
     'bg-transparent text-espresso-900',
     'border border-espresso-900/40',
-    'hover:border-maroon-900 hover:text-maroon-900 hover:bg-maroon-900/5',
+    'hover:border-maroon-600 hover:text-maroon-600 hover:bg-maroon-600/5',
     'active:scale-[0.97]',
   ].join(' '),
 

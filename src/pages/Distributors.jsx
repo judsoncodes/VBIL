@@ -5,6 +5,7 @@ import Layout from '../components/layout/Layout';
 import SectionHeader from '../components/common/SectionHeader';
 import RoseMotif from '../components/common/RoseMotif';
 import HeritageBadge from '../components/common/HeritageBadge';
+import VbilDivider from '../components/common/VbilDivider';
 import { DISTRIBUTORS_DATA, STATES_LIST } from '../data/distributors';
 
 /**
@@ -298,6 +299,8 @@ export default function Distributors() {
               </a>
             </div>
           )}
+
+          <VbilDivider size="md" className="mt-16 mb-0" />
 
         </div>
       </section>

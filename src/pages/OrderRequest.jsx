@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import SectionHeader from '../components/common/SectionHeader';
 import RoseMotif from '../components/common/RoseMotif';
+import VbilDivider from '../components/common/VbilDivider';
 import { PRODUCTS_CATALOG } from '../data/products';
+import { CATEGORIES_LIST } from '../data/navigation';
 import { useB2BCart } from '../context/B2BCartContext';
 
 /**
@@ -25,49 +27,37 @@ import { useB2BCart } from '../context/B2BCartContext';
  */
 export const BULK_ORDER_FORM_ENDPOINT = import.meta.env.VITE_SHEETS_ORDER_ENDPOINT || "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
 
-// Unique product categories derived from PRODUCTS_CATALOG
-const CATEGORIES = [
-  { id: "biscuits", name: "Biscuits & Crackers" },
-  { id: "cookies", name: "Hyderabadi Cookies" },
-  { id: "wafers", name: "Wafers & Wafer Rolls" },
-  { id: "rusk", name: "Tea Rusk & Fruit Rusk" },
-  { id: "papad", name: "Hyderabadi Biryani Papad & Snacks" },
-  { id: "corn-popcorn", name: "Corn & Popcorn" },
-  { id: "new", name: "Upcoming Duet Series (Teaser)" }
-];
+const defaultProduct = PRODUCTS_CATALOG.find(product => product.id === 'marie-delite');
+
+function defaultLine(id = 1, cases = 10) {
+  return { id, cases, category: defaultProduct.category, productId: defaultProduct.id, variant: defaultProduct.variants[0].weight };
+}
+
+function savedQuoteLines(cartItems) {
+  return cartItems.map((item, index) => {
+    const currentProduct = PRODUCTS_CATALOG.find(product => product.id === item.productId);
+    const currentVariant = currentProduct?.variants.find(variant => variant.weight === item.variant);
+    const savedCategory = CATEGORIES_LIST.find(category => category.id === item.category);
+    return {
+      id: index + 1,
+      category: currentProduct?.category || savedCategory?.id || '',
+      productId: currentProduct?.id || '',
+      variant: currentVariant?.weight || '',
+      cases: item.cases || 5,
+      savedSelection: currentVariant ? '' : `${item.name || item.productId} · ${item.variant}`
+    };
+  });
+}
 
 export default function OrderRequest() {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const { cartItems, clearCart } = useB2BCart();
 
   // Initialize from B2B Cart Context if user pre-selected items on home page
-  const [items, setItems] = useState(() => {
-    if (cartItems && cartItems.length > 0) {
-      return cartItems.map((ci, idx) => ({
-        id: idx + 1,
-        category: ci.category || 'biscuits',
-        productId: ci.productId,
-        variant: ci.variant,
-        cases: ci.cases || 5
-      }));
-    }
-    return [
-      { id: 1, category: "biscuits", productId: "marie-delite", variant: "300g Family Pack", cases: 10 }
-    ];
-  });
+  const [items, setItems] = useState(() => cartItems.length ? savedQuoteLines(cartItems) : [defaultLine()]);
 
   useEffect(() => {
-    if (cartItems && cartItems.length > 0) {
-      setItems(
-        cartItems.map((ci, idx) => ({
-          id: idx + 1,
-          category: ci.category || 'biscuits',
-          productId: ci.productId,
-          variant: ci.variant,
-          cases: ci.cases || 5
-        }))
-      );
-    }
+    if (cartItems.length) setItems(savedQuoteLines(cartItems));
   }, [cartItems]);
 
 
@@ -78,7 +68,7 @@ export default function OrderRequest() {
     const newItemId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
     setItems([
       ...items,
-      { id: newItemId, category: "biscuits", productId: "marie-delite", variant: "300g Family Pack", cases: 5 }
+      defaultLine(newItemId, 5)
     ]);
   };
 
@@ -101,18 +91,17 @@ export default function OrderRequest() {
           const catProducts = PRODUCTS_CATALOG.filter((p) => p.category === value);
           if (catProducts.length > 0) {
             updated.productId = catProducts[0].id;
-            updated.variant = catProducts[0].variants ? catProducts[0].variants[0].weight : "Standard Pack";
+            updated.variant = catProducts[0].variants[0].weight;
           }
         }
 
         // If productId changed, set variant to first variant of selected product
         if (field === 'productId') {
           const product = PRODUCTS_CATALOG.find((p) => p.id === value);
-          if (product && product.variants && product.variants.length > 0) {
-            updated.variant = product.variants[0].weight;
-          }
+          updated.variant = product?.variants[0].weight || '';
         }
 
+        if (field !== 'cases' && updated.variant) updated.savedSelection = '';
         return updated;
       })
     );
@@ -307,7 +296,7 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                   </p>
                 </div>
                 <button
-                  onClick={() => { setFormSubmitted(false); setItems([{ id: 1, category: "biscuits", productId: "marie-delite", variant: "300g Family Pack", cases: 10 }]); }}
+                  onClick={() => { setFormSubmitted(false); setItems([defaultLine()]); }}
                   className="px-6 py-3 rounded-xl bg-gold-500 text-espresso-900 font-bold text-xs hover:bg-gold-400 transition-colors shadow-sm"
                 >
                   Submit Another Bulk Order Request
@@ -480,7 +469,7 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                       // Filter products for this line's selected category
                       const matchingProducts = PRODUCTS_CATALOG.filter(p => p.category === item.category);
                       // Currently selected product definition
-                      const currentProduct = PRODUCTS_CATALOG.find(p => p.id === item.productId) || matchingProducts[0];
+                      const currentProduct = matchingProducts.find(p => p.id === item.productId);
 
                       return (
                         <div 
@@ -500,6 +489,12 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                             )}
                           </div>
 
+                          {item.savedSelection && (
+                            <p className="mb-3 text-xs font-medium text-maroon-800" role="status">
+                              Saved selection: {item.savedSelection}. Choose a product and pack size from the current catalog.
+                            </p>
+                          )}
+
                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
                             {/* Category Dropdown */}
                             <div className="sm:col-span-3">
@@ -507,11 +502,14 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                                 Product Category
                               </label>
                               <select
+                                required
+                                aria-label="Product category"
                                 value={item.category}
                                 onChange={(e) => updateLineItem(item.id, 'category', e.target.value)}
                                 className="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-xs text-espresso-900 focus:outline-none focus:border-maroon-800"
                               >
-                                {CATEGORIES.map((cat) => (
+                                <option value="" disabled>Choose a category</option>
+                                {CATEGORIES_LIST.map((cat) => (
                                   <option key={cat.id} value={cat.id}>{cat.name}</option>
                                 ))}
                               </select>
@@ -523,10 +521,13 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                                 Select SKU Product
                               </label>
                               <select
+                                required
+                                aria-label="Product"
                                 value={item.productId}
                                 onChange={(e) => updateLineItem(item.id, 'productId', e.target.value)}
                                 className="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-xs text-espresso-900 focus:outline-none focus:border-maroon-800"
                               >
+                                <option value="" disabled>Choose a product</option>
                                 {matchingProducts.map((prod) => (
                                   <option key={prod.id} value={prod.id}>{prod.name}</option>
                                 ))}
@@ -539,17 +540,16 @@ SPECIAL INSTRUCTIONS: ${formData.specialInstructions || 'None'}
                                 Pack Size Variant
                               </label>
                               <select
+                                required
+                                aria-label="Pack size"
                                 value={item.variant}
                                 onChange={(e) => updateLineItem(item.id, 'variant', e.target.value)}
                                 className="w-full px-3 py-2.5 rounded-xl bg-cream-100 border border-cream-300 text-xs text-espresso-900 focus:outline-none focus:border-maroon-800"
                               >
-                                {currentProduct && currentProduct.variants ? (
-                                  currentProduct.variants.map((v) => (
-                                    <option key={v.weight} value={v.weight}>{v.weight} ({v.mrp})</option>
-                                  ))
-                                ) : (
-                                  <option value="Standard Pack">Standard Pack</option>
-                                )}
+                                <option value="" disabled>Choose a pack size</option>
+                                {currentProduct?.variants.map((variant) => (
+                                  <option key={variant.weight} value={variant.weight}>{variant.weight} ({variant.mrp})</option>
+                                ))}
                               </select>
                             </div>
 

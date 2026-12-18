@@ -10,17 +10,17 @@ export default function HeritageTimeline() {
   const targetRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
-  // 1. Scroll-pinning vertical-to-horizontal translation
+  // 1. Scroll-pinning vertical-to-horizontal translation (optimized distance to avoid extra scroll lag)
   const { scrollYProgress } = useScroll({
     target: targetRef,
     offset: ["start start", "end end"]
   });
 
-  // Transform 0 -> 1 vertical scroll into 0% -> -82% horizontal movement
+  // Transform vertical scroll into exact horizontal movement to show all 6 milestones smoothly without dead space
   const x = useTransform(
     scrollYProgress, 
     [0, 1], 
-    ["0%", shouldReduceMotion ? "0%" : "-80%"]
+    ["0%", shouldReduceMotion ? "0%" : "-54%"]
   );
 
   return (
@@ -31,7 +31,7 @@ export default function HeritageTimeline() {
       {/* ========================================================================= */}
       <div 
         ref={targetRef} 
-        className="hidden md:block relative h-[260vh]"
+        className="hidden md:block relative h-[135vh]"
       >
         {/* Sticky Viewport Container */}
         <div className="sticky top-0 h-screen flex flex-col justify-between py-12 overflow-hidden">

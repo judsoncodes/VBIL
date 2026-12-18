@@ -1,237 +1,183 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import HeritageBadge from '../common/HeritageBadge';
-import ImagePlaceholder from '../common/ImagePlaceholder';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import RoseCTAButton from '../common/RoseCTAButton';
 import RoseMotif from '../common/RoseMotif';
 import { useB2BCart } from '../../context/B2BCartContext';
-import RoseCTAButton from '../common/RoseCTAButton';
 
-const HERO_SLIDES = [
-  {
-    src: '/rose_hero_slide_1.png',
-    title: 'ROSE Signature Bakery Range',
-    category: 'Hyderabad Oven Fresh',
-    badge: '180°C Continuous Band Baked'
-  },
-  {
-    src: '/rose_hero_slide_2.png',
-    title: 'Wholesale Trade & Export Range',
-    category: 'Direct Factory Supply',
-    badge: '20+ Nations Direct Container'
-  },
-  {
-    src: '/rose_hero_slide_3.png',
-    title: 'Premium Biscuits & Cookies Selection',
-    category: 'Est. 1987 Craftsmanship',
-    badge: 'Melt-in-Mouth Hyderabadi Recipe'
-  },
-  {
-    src: '/rose_hero_slide_4.png',
-    title: 'Global Export Quality Packaging',
-    category: '20+ Export Nations',
-    badge: 'Nitrogen Flushed Foil Seals'
-  },
-  {
-    src: '/homepage_hero_clean.png',
-    title: 'Automated Factory Bakery Line',
-    category: 'Direct Wholesale Supply',
-    badge: 'Turkayamjal Facility'
-  }
-];
+const carouselButtonClass =
+  'grid size-9 shrink-0 place-items-center rounded-full border border-white/60 bg-espresso-900/80 text-white transition-colors hover:bg-white hover:text-espresso-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-10';
+
+const heroActionClass =
+  'min-h-11 max-w-full !whitespace-normal !px-4 !py-2.5 !text-[11px] tracking-[0.09em] 2xl:!px-5 2xl:!text-xs';
+
+const slides = [
+  ['A1', 'Rotary-cut biscuits', 'biscuits'],
+  ['A2a', 'Rotary-moulded biscuits', 'biscuits'],
+  ['B1', 'Bakery cookie packs', 'cookies'],
+  ['B2', 'Bakery cookie cartons', 'cookies'],
+  ['B3', 'Specialty cookies & biscuits'],
+  ['B4', 'Bakery cookie jars', 'cookies'],
+  ['C1', 'Papad favourites', 'papad'],
+  ['C2', 'Papad rings, wheels & chips', 'papad'],
+  ['D2', 'Pop Hooray! popcorn', 'corn-popcorn'],
+  ['E2', 'Wafer biscuits · 90g', 'wafers'],
+  ['E3', 'Wafer biscuits · 160g', 'wafers'],
+  ['F1', 'Wafer rolls · 225g', 'wafers'],
+  ['F2', 'Wafer rolls · 450g', 'wafers'],
+  ['G1', 'Chocolate-coated snacks', 'coated'],
+  ['H1', 'Excellence Foods namkeen', 'excellence'],
+  ['H2', 'Excellence Foods sweets', 'excellence']
+].map(([id, name, category]) => ({
+  id,
+  name,
+  path: category ? `/products/${category}` : '/products',
+  heroImage: `/campaign-editorial/studio-slides/${id}.webp`
+}));
 
 export default function B2BHeroSection() {
-  const sectionRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const { totalCases } = useB2BCart();
-
-  // Slide index state for auto-transitioning hero showcase carousel
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [autoplay, setAutoplay] = useState(null);
+  const isPlaying = autoplay ?? !shouldReduceMotion;
+  const slide = slides[activeIndex];
 
   useEffect(() => {
-    if (shouldReduceMotion) return;
-    const timer = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000); // 5 seconds smooth dissolve interval
-    return () => clearInterval(timer);
-  }, [shouldReduceMotion]);
+    if (!isPlaying) return;
+    const nextIndex = (activeIndex + 1) % slides.length;
+    const upcoming = new Image();
+    upcoming.src = slides[nextIndex].heroImage;
+    const timer = setTimeout(() => setActiveIndex(nextIndex), 6000);
+    return () => clearTimeout(timer);
+  }, [activeIndex, isPlaying]);
 
-  // Scroll-driven subtle parallax
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"]
-  });
-
-  const yParallax = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["0%", shouldReduceMotion ? "0%" : "-4%"]
-  );
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.1,
-        delayChildren: shouldReduceMotion ? 0 : 0.05
-      }
-    }
+  // Staggered rise for the headline block (no overlay, nothing waits)
+  const rise = (i) => shouldReduceMotion ? {} : {
+    initial: { opacity: 0, y: 22 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.75, delay: 0.05 + i * 0.1, ease: [0.22, 1, 0.36, 1] },
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] }
-    }
-  };
-
-  const currentSlide = HERO_SLIDES[currentSlideIndex];
+  function changeSlide(direction) {
+    setAutoplay(false);
+    setActiveIndex(index => (index + direction + slides.length) % slides.length);
+  }
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative bg-cream-100 text-espresso-950 overflow-hidden tactile-paper-grain border-b border-espresso-950/10"
-    >
-      {/* Subtle Background Rose Line Art Watermark — Ultra Restrained 3% Opacity */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 -translate-x-24 opacity-[0.03] pointer-events-none text-maroon-900 hidden lg:block select-none z-0">
-        <RoseMotif size={560} strokeWidth={0.6} />
+    <section aria-labelledby="home-hero-title" className="grid bg-cream-50 text-espresso-900 lg:grid-cols-[42%_58%] lg:min-h-[clamp(30rem,40vw,40rem)] xl:grid-cols-[40%_60%]">
+      <div className="relative isolate flex min-w-0 items-center overflow-hidden bg-gradient-to-br from-cream-100 to-gold-100 px-6 py-8 max-[360px]:px-5 sm:px-10 sm:py-12 lg:py-14 lg:pl-[clamp(2rem,3.6vw,5rem)] lg:pr-7 xl:pr-8">
+        <RoseMotif
+          alt=""
+          aria-hidden="true"
+          size="clamp(19rem, 88%, 42rem)"
+          className="pointer-events-none absolute -left-[12%] top-1/2 -z-10 -translate-y-[44%] select-none opacity-[0.04]"
+        />
+
+        <div className="flex w-full flex-col items-start gap-5 lg:gap-7">
+          <motion.p {...rise(0)} className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-sm border border-gold-500/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] sm:px-3 sm:text-[11px]">
+            <span className="border-r border-gold-500/40 pr-2.5 font-serif font-bold text-maroon-950">Est. 1987</span>
+            <span>Direct factory B2B supply</span>
+          </motion.p>
+
+          <motion.h1 {...rise(1)} id="home-hero-title" className="max-w-[14em] font-display text-[clamp(1.875rem,7.5vw,3rem)] font-normal leading-[1.08] tracking-tight lg:text-[clamp(2rem,2.85vw,3.5rem)]">
+            Oven Fresh Bakery Craft &amp; Bulk Direct Supply of{' '}
+            <img
+              src="/rose_text_logo.png"
+              alt="ROSE"
+              width={720}
+              height={255}
+              className="mr-[0.08em] inline-block h-[1.2em] w-auto align-[-0.21em]"
+            />{' '}
+            Confectionery.
+          </motion.h1>
+
+          <motion.p {...rise(2)} className="max-w-xl text-sm font-medium leading-relaxed text-espresso-700 sm:text-base 2xl:text-lg">
+            Supplying super-stockists, regional trade distributors, retail chains, and international exporters from our automated Hyderabad production facility.
+          </motion.p>
+
+          <motion.div {...rise(3)} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 pt-1 sm:gap-x-4">
+            <RoseCTAButton
+              label="Build Wholesale Quote"
+              href="#b2b-food-showcase"
+              showGear
+              className={heroActionClass}
+            />
+            <RoseCTAButton
+              variant="ghost"
+              label="Explore 50+ Product SKUs"
+              to="/products"
+              badgeCount={totalCases > 0 ? totalCases : undefined}
+              className={heroActionClass}
+            />
+          </motion.div>
+        </div>
       </div>
 
-      <div className="w-full max-w-[1650px] mx-auto">
-        {/* 50/50 Split Screen Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-0 lg:h-[calc(100vh-85px)] lg:min-h-[560px] lg:max-h-[760px] items-stretch">
-
-          {/* Left Column: Headline, Stacked CTAs & Credibility Metrics */}
+      <div
+        role="region"
+        aria-label="Product slideshow"
+        className="relative aspect-[4/3] min-w-0 overflow-hidden bg-cream-200 sm:aspect-[3/2] lg:aspect-auto"
+      >
+        <AnimatePresence initial={false}>
           <motion.div
-            className="lg:col-span-6 px-6 sm:px-10 lg:px-12 xl:px-16 py-10 lg:py-12 xl:py-14 flex flex-col justify-center space-y-6 lg:space-y-7 text-center lg:text-left z-10"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
+            key={slide.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.55, ease: 'easeInOut' }}
+            className="absolute inset-0"
           >
-            {/* Eyebrow Heritage Seal Label */}
-            <motion.div variants={itemVariants}>
-              <div className="inline-flex items-center rounded-sm border border-gold-500/40 px-3.5 py-1 bg-transparent select-none">
-                <span className="font-serif font-bold text-xs uppercase tracking-widest text-maroon-900">
-                  Est. 1987
-                </span>
-                <span className="h-3.5 w-[1px] bg-gold-500/40 mx-2.5 self-center"></span>
-                <span className="font-sans font-semibold text-[11px] uppercase tracking-widest text-espresso-800">
-                  Direct Factory B2B Supply
-                </span>
-              </div>
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-              variants={itemVariants}
-              className="text-4xl sm:text-5xl lg:text-[3rem] xl:text-[3.3rem] font-display font-normal tracking-tight leading-[1.15] text-espresso-950"
+            <Link
+              to={slide.path}
+              aria-label={'Explore ' + slide.name}
+              className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
             >
-              Oven Fresh Bakery Craft &amp; Bulk Direct Supply of{' '}
-              <span className="inline-block relative align-baseline mx-1 sm:mx-1.5">
-                <img 
-                  src="/rose_text_logo.png" 
-                  alt="ROSE" 
-                  className="h-[1.15em] sm:h-[1.22em] lg:h-[1.25em] w-auto inline-block object-contain translate-y-[10%] drop-shadow-xs hover:scale-[1.03] transition-transform cursor-pointer"
-                />
-              </span>{' '}
-              Confectionery.
-            </motion.h1>
-
-            {/* Sub-Text */}
-            <motion.p
-              variants={itemVariants}
-              className="text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-sans leading-relaxed text-espresso-700 font-medium"
-            >
-              Supplying super-stockists, regional trade distributors, retail chains, and international exporters from our automated Hyderabad production facility.
-            </motion.p>
-
-            {/* Action Buttons */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-6 lg:gap-7 pt-3.5 w-full mx-auto lg:mx-0"
-            >
-              <RoseCTAButton
-                variant="primary"
-                showGear={true}
-                label="Build Wholesale Quote"
-                href="#b2b-food-showcase"
+              <img
+                src={slide.heroImage}
+                alt=""
+                width={1448}
+                height={1086}
+                className="h-full w-full bg-[#afa49b] object-cover object-[center_68%] lg:max-xl:object-contain min-[1650px]:object-contain"
+                fetchpriority={activeIndex === 0 ? 'high' : 'auto'}
               />
-
-              <RoseCTAButton
-                variant="ghost"
-                label="Explore 50+ Product SKUs"
-                badgeCount={totalCases > 0 ? totalCases : undefined}
-                to="/products"
-              />
-            </motion.div>
+            </Link>
           </motion.div>
+        </AnimatePresence>
 
-          {/* Right Column: Full-Height 50% Full Bleed Cover (With Silky Left-Edge Transition) */}
-          <div className="lg:col-span-6 relative w-full h-[450px] sm:h-[520px] lg:h-full lg:min-h-0 overflow-hidden bg-espresso-950">
-            
-            {/* Subtle, Narrow Left-Edge Seam Blend (Keeps photo 100% crisp & un-diminished) */}
-            <div className="absolute inset-y-0 left-0 w-6 sm:w-8 lg:w-12 bg-gradient-to-r from-cream-100/50 via-cream-100/20 to-transparent z-20 pointer-events-none hidden lg:block" />
-
-            {/* Stacked Continuous Dissolve Carousel Layers filling 100% width and height */}
-            {HERO_SLIDES.map((slide, idx) => {
-              const isActive = idx === currentSlideIndex;
-              return (
-                <motion.div
-                  key={slide.src}
-                  initial={false}
-                  animate={{
-                    opacity: isActive ? 1 : 0,
-                    scale: isActive ? 1 : 1.02
-                  }}
-                  transition={{ duration: 1.1, ease: [0.25, 1, 0.5, 1] }}
-                  className={`absolute inset-0 w-full h-full ${isActive ? 'pointer-events-auto z-10' : 'pointer-events-none z-0'}`}
-                >
-                  {/* Subtle Blurred Background Fill so non-matching ratios fill seamlessly */}
-                  <img
-                    src={slide.src}
-                    alt=""
-                    className="absolute inset-0 w-full h-full object-cover opacity-30 blur-md scale-110 pointer-events-none"
-                  />
-
-                  {/* 100% Complete Product Photo Fit with Zero Cropping or Cutoff */}
-                  <img
-                    src={slide.src}
-                    alt={slide.title}
-                    className="relative z-10 w-full h-full object-contain p-2 sm:p-4 drop-shadow-xl"
-                  />
-
-                </motion.div>
-              );
-            })}
-
-            {/* Top Right Floating Heritage Seal */}
-            <div className="absolute top-6 right-6 z-20 hidden sm:block pointer-events-none">
-              <HeritageBadge size="sm" className="shadow-2xl border-2 border-gold-500 bg-maroon-900/95 backdrop-blur-md text-gold-400" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 pb-2.5 text-white min-[380px]:px-4 min-[380px]:pb-4 sm:px-6 sm:pb-6 lg:px-8 xl:pr-16">
+          <div className="flex items-end justify-between gap-3">
+            <p className="rounded-lg bg-espresso-900/80 px-2.5 py-2 font-display text-sm leading-tight sm:px-3 sm:text-xl" aria-live={isPlaying ? 'off' : 'polite'}>
+              {slide.name}
+            </p>
+            <div className="pointer-events-auto flex shrink-0 gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                aria-label="Previous slide"
+                onClick={() => changeSlide(-1)}
+                className={carouselButtonClass}
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                onClick={() => setAutoplay(!isPlaying)}
+                className={carouselButtonClass}
+              >
+                {isPlaying ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                onClick={() => changeSlide(1)}
+                className={carouselButtonClass}
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
             </div>
-
-            {/* Ultra-Minimalist Clean Slide Indicators (No Glass Box) */}
-            {HERO_SLIDES.length > 1 && (
-              <div className="absolute bottom-4 right-6 z-20 flex items-center gap-1.5 pointer-events-auto">
-                {HERO_SLIDES.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setCurrentSlideIndex(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      currentSlideIndex === idx
-                        ? 'w-6 bg-gold-400 drop-shadow-md'
-                        : 'w-2 bg-cream-100/50 hover:bg-cream-100'
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
-
           </div>
-
         </div>
       </div>
     </section>

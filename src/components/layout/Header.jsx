@@ -1,210 +1,234 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronDown, Menu, Phone, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { NAVIGATION_LINKS } from '../../data/navigation';
 import { COMPANY_DETAILS } from '../../data/company';
 import RoseLogo from '../common/RoseLogo';
 
+function isCurrentLink(link, location) {
+  return link.path === (link.path.includes('#') ? location.pathname + location.hash : location.pathname);
+}
+
+function isCurrentGroup(link, location) {
+  return isCurrentLink(link, location) || link.dropdown?.some(item => isCurrentLink(item, location));
+}
+
+function linkTone(active) {
+  return active
+    ? 'bg-maroon-100 text-maroon-950'
+    : 'text-espresso-800 hover:bg-cream-100 hover:text-maroon-950';
+}
+
+function GroupLinks({ group, location, onNavigate }) {
+  return group.dropdown.map(item => {
+    const active = isCurrentLink(item, location);
+    return (
+      <li key={item.path}>
+        <Link
+          to={item.path}
+          onClick={onNavigate}
+          aria-current={active ? 'page' : undefined}
+          className={'group/item flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold leading-snug ' + linkTone(active)}
+        >
+          <span>{item.name}</span>
+          <ArrowUpRight className="shrink-0 text-maroon-900 opacity-0 group-hover/item:opacity-100 group-focus-visible/item:opacity-100" size={14} aria-hidden="true" />
+        </Link>
+      </li>
+    );
+  });
+}
+
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState(null);
-  
+  const [openGroup, setOpenGroup] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const headerRef = useRef(null);
+  const mobileButtonRef = useRef(null);
+  const groupButtonRef = useRef(null);
+
+  function closeNavigation() {
+    setMobileOpen(false);
+    setOpenGroup(null);
+  }
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
+    closeNavigation();
+  }, [location.key]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    desktop.addEventListener('change', closeNavigation);
+    return () => desktop.removeEventListener('change', closeNavigation);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setActiveDropdown(null);
-  }, [location.pathname]);
+    if (!openGroup && !mobileOpen) return;
+
+    function handlePointer(event) {
+      if (!headerRef.current?.contains(event.target)) closeNavigation();
+    }
+
+    function handleEscape(event) {
+      if (event.key !== 'Escape') return;
+      closeNavigation();
+      const trigger = mobileOpen ? mobileButtonRef.current : groupButtonRef.current;
+      trigger?.focus();
+    }
+
+    document.addEventListener('pointerdown', handlePointer);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointer);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [openGroup, mobileOpen]);
+
+  function toggleGroup(event, group) {
+    groupButtonRef.current = event.currentTarget;
+    setOpenGroup(current => current === group ? null : group);
+  }
+
+  const phone = COMPANY_DETAILS.phone;
+  const phoneHref = 'tel:' + phone.replace(/\s+/g, '');
 
   return (
-    <header className="sticky top-0 z-50 w-full shadow-md bg-cream-50">
-      {/* Top Banner Strip */}
-      <div className="bg-maroon-950 text-cream-200 text-xs py-2 px-4 font-sans border-b border-gold-500/30">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-gold-400 font-bold tracking-wider uppercase text-[11px]">
-              <span className="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
-              Exporting to 20+ Countries
-            </span>
-            <span className="hidden md:inline text-cream-400/30">•</span>
-            <span className="hidden md:inline text-cream-200/90 text-xs font-medium">Est. 1987 | Hyderabad, India</span>
+    <header ref={headerRef} className="sticky top-0 z-50 bg-cream-50 shadow-sm">
+      <div className="border-b border-gold-500/30 bg-maroon-950 text-cream-50">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-9 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-semibold tracking-wide sm:text-xs">Exporting to 20+ countries</span>
+            <span className="hidden border-l border-cream-50/25 pl-3 text-xs text-cream-100 md:inline">Est. 1987 · Hyderabad</span>
           </div>
-
-          <div className="flex items-center gap-4 text-xs font-medium">
-            <a 
-              href={`tel:${COMPANY_DETAILS.phone.replace(/\s+/g, '')}`} 
-              className="hover:text-gold-400 transition-colors flex items-center gap-1.5 text-cream-100 font-semibold"
-            >
-              <svg className="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1.1 1.1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <span>{COMPANY_DETAILS.phone}</span>
+          <div className="flex shrink-0 items-center gap-4">
+            <a href={phoneHref} className="inline-flex items-center gap-1.5 text-[10px] font-semibold hover:underline sm:text-xs">
+              <Phone size={12} className="text-gold-400" aria-hidden="true" />
+              {phone}
             </a>
-            <span className="text-cream-400/30">|</span>
-            <Link to="/distributors" className="hover:text-gold-300 font-bold text-gold-400 transition-colors">
+            <Link to="/distributors" onClick={closeNavigation} className="hidden text-xs font-semibold text-gold-400 hover:underline md:inline">
               Distributor Inquiry
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Navigation Bar */}
-      <nav 
-        className={`w-full transition-all duration-300 border-b border-gold-500/20 bg-cream-50/98 transform-gpu ${
-          isScrolled ? 'py-2.5 shadow-sm' : 'py-3.5'
-        }`}
-        aria-label="Main Navigation"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          
-          {/* Official ROSE Brand Logo */}
-          <Link to="/" className="flex items-center group focus:outline-none hover:opacity-95 transition-opacity">
-            <RoseLogo height={isScrolled ? 42 : 50} variant="full" />
+      <nav aria-label="Main navigation" className="relative border-b border-cream-300/70 bg-cream-50">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-[4.5rem] lg:gap-4 lg:px-8">
+          <Link to="/" aria-label="ROSE Biscuits home" onClick={closeNavigation} className="flex shrink-0 items-center rounded-md">
+            <RoseLogo height={44} onClick={closeNavigation} />
           </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-1">
-            {NAVIGATION_LINKS.map((link) => {
-              const isActive = location.pathname === link.path || (link.dropdown && link.dropdown.some(sub => location.pathname === sub.path));
-              const isOpen = activeDropdown === link.name;
-
-              if (link.dropdown) {
+          <ul className="hidden items-center gap-1 lg:flex">
+            {NAVIGATION_LINKS.map((link, index) => {
+              const active = isCurrentGroup(link, location);
+              if (!link.dropdown) {
                 return (
-                  <div 
-                    key={link.name} 
-                    className="relative"
-                    onMouseEnter={() => setActiveDropdown(link.name)}
-                    onMouseLeave={() => setActiveDropdown(null)}
-                  >
+                  <li key={link.path}>
                     <Link
                       to={link.path}
-                      className={`px-4 py-2 rounded-xl text-sm font-bold tracking-wide transition-all flex items-center gap-1.5 relative ${
-                        isActive || isOpen
-                          ? 'text-maroon-950 font-extrabold bg-maroon-900/10' 
-                          : 'text-espresso-950 hover:text-maroon-900 hover:bg-cream-200/70'
-                      }`}
+                      onClick={closeNavigation}
+                      aria-current={active ? 'page' : undefined}
+                      className={'block whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold xl:px-3.5 ' + linkTone(active)}
                     >
-                      <span>{link.name}</span>
-                      <svg className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180 text-maroon-900' : 'text-espresso-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
-                      </svg>
+                      {link.name}
                     </Link>
-
-                    {/* Grouped Dropdown Menu */}
-                    {isOpen && (
-                      <div className="absolute top-full left-0 w-72 bg-cream-50 rounded-2xl shadow-xl border border-gold-500/30 p-2.5 mt-1 grid gap-1 animate-fadeIn z-50">
-                        {link.dropdown.map((subItem) => (
-                          <Link
-                            key={subItem.name}
-                            to={subItem.path}
-                            className={`p-2.5 rounded-xl transition-colors flex flex-col ${
-                              location.pathname === subItem.path
-                                ? 'bg-maroon-900 text-cream-100 shadow-sm'
-                                : 'hover:bg-cream-200/80 text-espresso-900'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold font-serif">{subItem.name}</span>
-                              {subItem.badge && (
-                                <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-gold-500 text-espresso-950">
-                                  {subItem.badge}
-                                </span>
-                              )}
-                            </div>
-                            <span className={`text-[11px] mt-0.5 ${location.pathname === subItem.path ? 'text-cream-300' : 'text-espresso-600'}`}>
-                              {subItem.description}
-                            </span>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  </li>
                 );
               }
 
+              const expanded = openGroup === link.path;
+              const panelId = 'desktop-navigation-' + index;
               return (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className={`px-4 py-2 rounded-xl text-sm font-bold tracking-wide transition-all ${
-                    isActive 
-                      ? 'text-maroon-950 font-extrabold bg-maroon-900/10' 
-                      : 'text-espresso-950 hover:text-maroon-900 hover:bg-cream-200/70'
-                  }`}
-                >
-                  {link.name}
-                </Link>
+                <li key={link.path}>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? panelId : undefined}
+                    onClick={event => toggleGroup(event, link.path)}
+                    className={'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold xl:px-3.5 ' + linkTone(active || expanded)}
+                  >
+                    {link.name}
+                    <ChevronDown size={14} aria-hidden="true" className={'transition-transform ' + (expanded ? 'rotate-180' : '')} />
+                  </button>
+                  {expanded && (
+                    <div id={panelId} className="absolute inset-x-4 top-full mx-auto mt-2 max-h-[calc(100dvh-7.5rem)] w-auto max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-cream-300/80 bg-cream-50 p-3 shadow-xl">
+                      <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
+                        <GroupLinks group={link} location={location} onNavigate={closeNavigation} />
+                      </ul>
+                    </div>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
 
-          {/* Contact Button & Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/order-request"
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2 rounded-full bg-maroon-900 text-gold-400 font-bold text-xs tracking-wider uppercase hover:bg-maroon-950 transition-all shadow-sm border border-gold-500/40 hover:scale-105"
+              onClick={closeNavigation}
+              className="rounded-full bg-maroon-950 px-3.5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-maroon-900 sm:px-5"
             >
-              <span>Get Quote</span>
+              Get Quote
             </Link>
-
-            {/* Mobile Hamburger Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-maroon-900 hover:bg-cream-200 focus:outline-none"
-              aria-label="Toggle navigation menu"
+              ref={mobileButtonRef}
+              type="button"
+              aria-expanded={mobileOpen}
+              aria-controls={mobileOpen ? 'mobile-navigation' : undefined}
+              aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+              onClick={() => {
+                setMobileOpen(open => !open);
+                setOpenGroup(null);
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-cream-300 text-maroon-950 hover:bg-cream-100 lg:hidden"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {mobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
+              {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-cream-50 border-t border-gold-500/20 px-4 pt-3 pb-6 mt-3 space-y-2 animate-fadeIn">
-            {NAVIGATION_LINKS.map((link) => (
-              <div key={link.name}>
-                <Link
-                  to={link.path}
-                  className={`block px-3 py-2 rounded-xl text-sm font-bold ${
-                    location.pathname === link.path ? 'bg-maroon-900 text-gold-400' : 'text-espresso-900 hover:bg-cream-200'
-                  }`}
-                >
-                  {link.name}
-                </Link>
-
-                {link.dropdown && (
-                  <div className="pl-4 mt-1 space-y-1 border-l-2 border-gold-500/30">
-                    {link.dropdown.map((sub) => (
+        {mobileOpen && (
+          <div id="mobile-navigation" className="absolute inset-x-0 top-full max-h-[calc(100dvh-6rem-1px)] overflow-y-auto overscroll-contain border-b border-cream-300 bg-cream-50 shadow-xl lg:hidden">
+            <ul className="mx-auto max-w-xl space-y-0.5 px-4 py-3 sm:px-6">
+              {NAVIGATION_LINKS.map((link, index) => {
+                const active = isCurrentGroup(link, location);
+                if (!link.dropdown) {
+                  return (
+                    <li key={link.path}>
                       <Link
-                        key={sub.name}
-                        to={sub.path}
-                        className={`block px-3 py-1.5 text-xs font-bold rounded-lg ${
-                          location.pathname === sub.path ? 'text-maroon-900 bg-gold-100' : 'text-espresso-700 hover:text-maroon-900'
-                        }`}
+                        to={link.path}
+                        onClick={closeNavigation}
+                        aria-current={active ? 'page' : undefined}
+                        className={'block rounded-lg px-3 py-3 text-sm font-semibold ' + linkTone(active)}
                       >
-                        {sub.name}
+                        {link.name}
                       </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+                    </li>
+                  );
+                }
+
+                const expanded = openGroup === link.path;
+                const panelId = 'mobile-navigation-' + index;
+                return (
+                  <li key={link.path}>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={expanded ? panelId : undefined}
+                      onClick={event => toggleGroup(event, link.path)}
+                      className={'flex w-full items-center justify-between gap-2 rounded-lg px-3 py-3 text-left text-sm font-semibold ' + linkTone(active || expanded)}
+                    >
+                      {link.name}
+                      <ChevronDown size={16} aria-hidden="true" className={'shrink-0 transition-transform ' + (expanded ? 'rotate-180' : '')} />
+                    </button>
+                    {expanded && (
+                      <ul id={panelId} className="ml-4 mt-1 space-y-0.5 border-l border-cream-300 pl-2">
+                        <GroupLinks group={link} location={location} onNavigate={closeNavigation} />
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </nav>

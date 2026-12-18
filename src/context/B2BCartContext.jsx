@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const B2BCartContext = createContext();
 
 export function B2BCartProvider({ children }) {
-  // Line items state: [{ productId, name, variant, cases, packingDetails, mrp, category }]
+  // Line items state: [{ productId, name, variant, cases, mrp, category }]
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('vbil_b2b_cart');
@@ -28,7 +28,6 @@ export function B2BCartProvider({ children }) {
       );
 
       const variantObj = product.variants?.find(v => v.weight === variantWeight) || product.variants?.[0];
-      const packingInfo = variantObj?.packing || `48 Packs / Case`;
 
       if (existingIdx > -1) {
         const updated = [...prev];
@@ -46,7 +45,6 @@ export function B2BCartProvider({ children }) {
             category: product.category,
             variant: variantWeight || (product.variants?.[0]?.weight || 'Standard Pack'),
             mrp: variantObj?.mrp || '',
-            packingDetails: packingInfo,
             cases: Math.max(1, casesToAdd)
           }
         ];

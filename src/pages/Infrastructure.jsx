@@ -4,6 +4,7 @@ import Layout from '../components/layout/Layout';
 import SectionHeader from '../components/common/SectionHeader';
 import ImagePlaceholder from '../components/common/ImagePlaceholder';
 import RoseMotif from '../components/common/RoseMotif';
+import VbilDivider from '../components/common/VbilDivider';
 import { COMPANY_DETAILS } from '../data/company';
 
 export default function Infrastructure() {
@@ -123,6 +124,8 @@ export default function Infrastructure() {
             </div>
 
           </div>
+
+          <VbilDivider size="md" />
 
           {/* Infrastructure Key Specs Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 rounded-3xl bg-maroon-950 text-cream-100 border border-gold-500/30 text-center shadow-2xl">
