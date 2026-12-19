@@ -47,7 +47,7 @@ export default function Home() {
             title="Featured ROSE Products"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {featuredProducts.map((product) => (
               <TiltCard key={product.id} max={5} className="h-full">
                 <ProductCard product={product} />

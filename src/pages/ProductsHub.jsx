@@ -35,7 +35,7 @@ export default function ProductsHub() {
       <section className="relative z-10 flex min-h-[26rem] flex-col items-center justify-center bg-gradient-to-b from-maroon-950 via-maroon-900 to-maroon-800 px-4 pb-10 pt-44 text-center text-cream-100 md:min-h-[28rem] md:pt-16">
         <HangingPacks />
         <div className="relative z-20 mx-auto max-w-4xl">
-          <div className="flex items-center justify-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mb-6">
             <button
               type="button"
               onClick={() => window.history.length > 1 ? window.history.back() : window.location.href = '/'}
@@ -57,7 +57,7 @@ export default function ProductsHub() {
           <span className="inline-block px-3 py-1 rounded-full bg-gold-500 text-espresso-900 text-xs font-bold uppercase tracking-wider mb-3">
             Oven-Fresh FMCG Catalog
           </span>
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-cream-100">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-cream-100">
             Our Products Hub
           </h1>
           <p className="mt-3 text-cream-200 font-sans text-sm md:text-base max-w-xl mx-auto">
@@ -82,9 +82,9 @@ export default function ProductsHub() {
         />
       </section>
 
-      <section aria-labelledby="hub-categories" className="bg-cream-100 pt-28 sm:pt-32">
+      <section aria-labelledby="hub-categories" className="bg-cream-100 pt-24 sm:pt-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 id="hub-categories" className="mb-5 font-display text-3xl font-semibold tracking-tight text-espresso-800">
+          <h2 id="hub-categories" className="mb-5 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-espresso-800">
             Shop by category
           </h2>
           <OverlayCategoryCards
@@ -97,10 +97,10 @@ export default function ProductsHub() {
         </div>
       </section>
 
-      <section id="catalog-grid" className="scroll-mt-24 bg-cream-100 pb-12 pt-12">
+      <section id="catalog-grid" className="scroll-mt-24 bg-cream-100 pb-12 pt-10 sm:pt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <label className="relative mb-5 block max-w-md">
+          <label className="relative mb-5 block w-full max-w-md">
             <span className="sr-only">Search products</span>
             <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-espresso-500" />
             <input
@@ -113,7 +113,7 @@ export default function ProductsHub() {
           </label>
 
           {/* Category Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-none">
+          <div className="-mx-4 mb-8 flex items-center gap-2 overflow-x-auto px-4 pb-4 scrollbar-none sm:mx-0 sm:px-0">
             <button
               onClick={() => setSelectedCategory('all')}
               aria-pressed={selectedCategory === 'all'}
@@ -149,7 +149,7 @@ export default function ProductsHub() {
 
           {/* Product Cards Grid OR Helpful Empty State */}
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -162,7 +162,7 @@ export default function ProductsHub() {
               <p className="text-xs text-espresso-600 font-sans leading-relaxed">
                 Browse the full catalog or contact our sales team for help finding a product.
               </p>
-              <div className="pt-2 flex justify-center gap-3">
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
                 <button
                   onClick={() => setSelectedCategory('all')}
                   className="px-5 py-2.5 rounded-xl bg-maroon-800 text-gold-400 font-bold text-xs hover:bg-maroon-900 transition-colors"

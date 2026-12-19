@@ -77,7 +77,7 @@ function HangingPack({ item, index }) {
     <div
       ref={pivot}
       className={`pointer-events-auto absolute top-0 w-0 ${TIER_VISIBILITY[item.tier]}`}
-      style={item.side === 'left' ? { left: `${TIER_X[item.tier]}%` } : { right: `${TIER_X[item.tier]}%` }}
+      style={item.side === 'left' ? { left: `max(${TIER_X[item.tier]}%, 3rem)` } : { right: `max(${TIER_X[item.tier]}%, 3rem)` }}
     >
       {/* constant, barely-there breeze */}
       <div
@@ -114,7 +114,7 @@ function HangingPack({ item, index }) {
             onPointerCancel={endDrag}
             onFocus={wake}
             onBlur={sleep}
-            className="relative -mt-px grid size-16 shrink-0 touch-none select-none place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 sm:size-20 lg:size-24 xl:size-28"
+            className="relative -mt-px grid size-16 shrink-0 touch-pan-y select-none place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400 sm:size-20 lg:size-24 xl:size-28"
             style={{ cursor: dragging ? 'grabbing' : 'grab' }}
           >
             <span aria-hidden="true" className="absolute -top-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-gold-400" />

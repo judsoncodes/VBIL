@@ -63,8 +63,13 @@ export default function CategoryPage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10"
+          className="absolute inset-0 -z-10 hidden sm:block"
           style={{ background: `linear-gradient(90deg, ${theme.ink}f2 0%, ${theme.ink}cc 38%, ${theme.ink}33 68%, transparent 100%)` }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 sm:hidden"
+          style={{ background: `linear-gradient(180deg, ${theme.ink}e6 0%, ${theme.ink}b3 55%, ${theme.ink}e6 100%)` }}
         />
         <div className="mx-auto flex min-h-[26rem] max-w-7xl flex-col justify-center px-4 pb-24 pt-12 sm:px-6 sm:pb-28 lg:min-h-[32rem] lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs font-semibold text-white/70">
@@ -74,7 +79,7 @@ export default function CategoryPage() {
             <span aria-hidden="true">/</span>
             <span className="text-gold-300">{title}</span>
           </nav>
-          <h1 className="max-w-xl font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-xl break-words font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
             {title}
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">{category.tagline}</p>
@@ -180,7 +185,7 @@ export default function CategoryPage() {
           </div>
 
           {visible.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {visible.map((product) => (
                 <div key={product.id} id={product.id} className="scroll-mt-28">
                   <ProductCard product={product} />

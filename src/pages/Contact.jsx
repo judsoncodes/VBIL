@@ -115,9 +115,9 @@ export default function Contact() {
 
       {/* Direct lines: three columns, hairline dividers, no cards */}
       <section aria-label="Direct contact" className="border-b border-espresso-900/10 bg-cream-50">
-        <ul role="list" className="mx-auto grid max-w-6xl divide-y divide-espresso-900/10 px-4 sm:grid-cols-[1fr_1.1fr_1.5fr] sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
+        <ul role="list" className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] divide-y divide-espresso-900/10 px-4 sm:grid-cols-[1fr_1.1fr_1.5fr] sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
           {DIRECT.map(({ label, value, href, external }) => (
-            <li key={label}>
+            <li key={label} className="min-w-0">
               <a
                 href={href}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}

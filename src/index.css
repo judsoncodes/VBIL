@@ -222,3 +222,12 @@
   from { transform: rotate(-1.3deg); }
   to   { transform: rotate(1.3deg); }
 }
+
+/* Hide scrollbars on horizontal scrollers (tab rows, pack shelves) */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
