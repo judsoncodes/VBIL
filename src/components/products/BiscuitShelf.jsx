@@ -5,13 +5,13 @@ import { PRODUCTS_CATALOG } from '../../data/products';
 // Biscuit-range packs only (category "biscuits"), arranged as an arc: tallest in the middle.
 // `s` scales the pack, `r` is its resting tilt, `y` drops the outer ones slightly.
 const SHELF = [
-  { id: 'chaipiyo',      s: 0.82, r: -9, y: 18, mobile: false, lg: true },
+  { id: 'chaipiyo',      s: 0.82, r: -9, y: 18, mobile: false },
   { id: 'twister',       s: 0.92, r: -6, y: 10, mobile: false },
   { id: 'milk-touch',    s: 1.0,  r: -3, y: 4,  mobile: true  },
   { id: 'saltino',       s: 1.18, r: 0,  y: 0,  mobile: true  },
   { id: 'marie-delite',  s: 1.0,  r: 3,  y: 4,  mobile: true  },
   { id: 'glucose',       s: 0.92, r: 6,  y: 10, mobile: false },
-  { id: 'bourbon',       s: 0.82, r: 9,  y: 18, mobile: false, lg: true },
+  { id: 'bourbon',       s: 0.82, r: 9,  y: 18, mobile: false },
 ];
 const CENTRE = 3;
 
@@ -26,7 +26,7 @@ function ShelfPack({ item, index, onPick }) {
 
   return (
     <div
-      className={`relative shrink-0 ${item.mobile ? '' : item.lg ? 'hidden md:block' : 'hidden sm:block'}`}
+      className={`relative max-sm:shrink-0 ${item.mobile ? '' : 'hidden sm:block'}`}
       style={{ marginTop: item.y, zIndex: 10 - Math.abs(index - CENTRE), scale: item.s, transformOrigin: '50% 100%' }}
     >
       <motion.button
@@ -52,7 +52,7 @@ function ShelfPack({ item, index, onPick }) {
             src={product.image}
             alt=""
             draggable="false"
-            className="h-auto w-[26vw] max-w-none object-contain sm:w-[17vw] md:w-[11.5vw] lg:w-[96px] xl:w-[100px]"
+            className="h-auto w-[26vw] max-w-none object-contain sm:h-24 sm:w-auto lg:h-28 xl:h-32"
             style={{ filter: OUTLINE }}
           />
         </span>
@@ -84,12 +84,12 @@ export default function BiscuitShelf({ onPick }) {
   const reduce = useReducedMotion();
 
   return (
-    <div className="relative z-20 mx-auto mt-10 w-full max-w-4xl translate-y-1/2 px-4 sm:px-6">
+    <div className="relative z-20 mx-auto mt-10 w-full max-w-4xl translate-y-1/2 px-4">
       {/* warm glow behind, soft shadow underneath */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-[8%] -top-6 bottom-0 -z-10 bg-[radial-gradient(ellipse_at_50%_70%,rgba(255,206,120,0.45),transparent_68%)]" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-[10%] -bottom-4 h-8 rounded-[50%] bg-black/25 blur-xl" />
 
-      <div className="relative flex items-end justify-center gap-2 sm:gap-2 md:gap-4 lg:gap-5">
+      <div className="relative flex items-end justify-center gap-2 sm:gap-3 lg:gap-5">
         {SHELF.map((item, i) => (
           <ShelfPack key={item.id} item={item} index={i} onPick={onPick} />
         ))}
@@ -105,7 +105,7 @@ export default function BiscuitShelf({ onPick }) {
             initial={reduce ? false : { scale: 0.2, opacity: 0, y: -40 }}
             animate={{ scale: 1, opacity: 1, y: 0, rotate: i === 0 ? -14 : 18 }}
             transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 1.1 + i * 0.15 }}
-            className={`pointer-events-none absolute -bottom-7 z-30 size-11 object-contain sm:size-14 lg:size-20 ${i === 0 ? 'left-[8%] sm:left-[16%]' : 'right-[8%] sm:right-[15%]'}`}
+            className={`pointer-events-none absolute -bottom-7 z-30 size-11 object-contain sm:size-16 lg:size-20 ${i === 0 ? 'left-[8%] sm:left-[16%]' : 'right-[8%] sm:right-[15%]'}`}
             style={{ filter: 'drop-shadow(0 8px 6px rgba(0,0,0,0.4))' }}
           />
         ))}
